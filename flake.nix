@@ -65,6 +65,22 @@
       flake = false;
     };
 
+    # Skill repos flattened into <name>/SKILL.md dirs by pkgs/extra-skills.
+    i-have-adhd = {
+      url = "github:ayghri/i-have-adhd";
+      flake = false;
+    };
+
+    humanizer = {
+      url = "github:blader/humanizer";
+      flake = false;
+    };
+
+    pocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
+
     impeccable = {
       url = "github:pbakaus/impeccable";
       flake = false;

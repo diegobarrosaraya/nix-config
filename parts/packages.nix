@@ -22,6 +22,7 @@
       '';
       ekphos = pkgs.callPackage ../pkgs/ekphos { src = inputs.ekphos; };
       pretty-mermaid-skill = pkgs.callPackage ../pkgs/pretty-mermaid-skill { src = inputs.pretty-mermaid-skills; };
+      extra-skills = pkgs.callPackage ../pkgs/extra-skills { inherit inputs; };
       teams-calls-fetcher = inputs.teams-calls-fetcher.packages.${system}.default;
     }
   );

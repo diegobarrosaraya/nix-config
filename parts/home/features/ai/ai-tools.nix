@@ -72,6 +72,7 @@
     extraSkillSources = [
       "${inputs.impeccable}/.claude/skills"
       "${customPkgs.pretty-mermaid-skill}"
+      "${customPkgs.extra-skills}"
     ];
   };
 
