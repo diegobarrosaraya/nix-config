@@ -10,6 +10,14 @@
     }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
+      umbrielBin = lib.getExe' inputs.umbriel.packages.${system}.default "umbriel";
+      # umbriel-launch-or-focus APP_ID CMD...: focus the first window with that app id, else spawn CMD.
+      launchOrFocus = pkgs.writeShellScriptBin "umbriel-launch-or-focus" ''
+        app="$1"; shift
+        id=$(${umbrielBin} windows --json | ${lib.getExe pkgs.jq} -r --arg a "$app" 'map(select(.app_id == $a))[0].id // empty')
+        if [ -n "$id" ]; then exec ${umbrielBin} msg window-focus "$id"; fi
+        exec ${umbrielBin} msg spawn "$*"
+      '';
       # Umbriel's `settings` replaces its packaged config, so start from the upstream example
       # (every default keybind and window rule) and override only what differs.
       upstream = builtins.fromTOML (builtins.readFile "${inputs.umbriel}/examples/config.toml");
@@ -112,15 +120,44 @@
             action = "window-restore-minimized";
             repeat = false;
           };
-          keybinds."Mod+C" = {
-            action = "window-center";
+          # Same command as Sway's Mod+A, but focus the existing "agents" window when there is one.
+          keybinds."Mod+A" = {
+            action = "spawn umbriel-launch-or-focus zellij-agents alacritty --class zellij-agents -e zellij attach --create agents";
             repeat = false;
           };
+          # Replaces window-center on Mod+C.
+          keybinds."Mod+C" = {
+            action = "spawn noctalia msg panel-toggle control-center";
+            repeat = false;
+          };
+          keybinds."Mod+V" = {
+            action = "spawn noctalia msg panel-toggle clipboard";
+            repeat = false;
+          };
+          keybinds."Mod+Shift+E" = {
+            action = "spawn noctalia msg panel-toggle session";
+            repeat = false;
+          };
+          # Replaces upstream's Mod+Escape session-quit.
+          keybinds."Mod+Escape" = {
+            action = "spawn noctalia msg session lock";
+            repeat = false;
+          };
+          # Swap the active workspace's windows with the neighbouring monitor.
           keybinds."Mod+Ctrl+Left" = {
-            action = "window-move-to-output-left";
+            action = "workspace-swap-active-output-left";
             repeat = false;
           };
           keybinds."Mod+Ctrl+Right" = {
+            action = "workspace-swap-active-output-right";
+            repeat = false;
+          };
+          # Move only the focused window to the neighbouring monitor.
+          keybinds."Mod+Ctrl+Shift+Left" = {
+            action = "window-move-to-output-left";
+            repeat = false;
+          };
+          keybinds."Mod+Ctrl+Shift+Right" = {
             action = "window-move-to-output-right";
             repeat = false;
           };
@@ -134,6 +171,7 @@
 
       # bitwarden-cli: the Noctalia Bitwarden plugin runs `bw serve` (Vaultwarden on cobalto).
       home.packages = [
+        launchOrFocus
         pkgs.zoom-us
         pkgs.bitwarden-cli
       ];
