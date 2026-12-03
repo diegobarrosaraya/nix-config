@@ -23,6 +23,19 @@
           signByDefault = true;
         };
 
+    # Work identity for ServiceRocket repos, by folder or by Bitbucket remote (some live under ~/Projects/NVIDIA).
+    includes = map (condition: {
+      inherit condition;
+      contents.user = {
+        name = "Diego Barros";
+        email = "diego.barros@servicerocket.com";
+      };
+    }) [
+      "gitdir:~/Projects/ServiceRocket/"
+      "hasconfig:remote.*.url:git@*bitbucket.org:servicerocket-coe/**"
+      "hasconfig:remote.*.url:https://*bitbucket.org/servicerocket-coe/**"
+    ];
+
     ignores = [
       ".direnv"
       "result"
