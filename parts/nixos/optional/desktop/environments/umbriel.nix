@@ -45,7 +45,14 @@
       services.gnome.gnome-keyring.enable = true;
       security.pam.services.greetd.enableGnomeKeyring = true;
 
-      environment.systemPackages = [ pkgs.wl-clipboard ];
+      # The Noctalia screen_recorder plugin shells out to gpu-screen-recorder (setcap wrapper for
+      # promptless capture) and uses slurp to pick a region.
+      programs.gpu-screen-recorder.enable = true;
+
+      environment.systemPackages = [
+        pkgs.wl-clipboard
+        pkgs.slurp
+      ];
 
       # Only root may use these caches. A user `nix build` compiles Noctalia and Umbriel;
       # rebuild with `sudo nixos-rebuild switch --flake .#rubi --accept-flake-config`.
