@@ -41,12 +41,6 @@ with lib;
       mode = "0400";
     };
 
-    secrets."cloudflare-zone-token" = {
-      owner = "root";
-      group = "root";
-      mode = "0400";
-    };
-
     secrets."luks-passphrase" = {
       owner = "root";
       group = "root";

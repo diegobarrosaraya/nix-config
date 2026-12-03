@@ -13,7 +13,7 @@
       isGnome = desktop == "gnome";
     in
     {
-      home.packages = [ pkgs.material-symbols-filled ];
+      home.packages = [ pkgs.material-symbols-filled pkgs.papirus-icon-theme ]; # papirus: YAMIS inherits it
       stylix = {
         enable = true;
 
@@ -86,9 +86,9 @@
           else
             {
               enable = true;
-              package = pkgs.papirus-icon-theme;
-              dark = "Papirus-Dark";
-              light = "Papirus-Light";
+              package = pkgs.yamis-icon-theme;
+              dark = "yet-another-monochrome-icon-set";
+              light = "yet-another-monochrome-icon-set";
             };
 
         opacity.terminal = 1.0;
@@ -102,8 +102,8 @@
           fontconfig.enable = true;
           alacritty.enable = true;
           fuzzel.enable = true;
-          gtk.enable = !isGnome;
-          qt.enable = !isGnome;
+          # Umbriel: Noctalia rewrites ~/.config/gtk-4.0/gtk.css itself, which clobbers the link home-manager owns.
+          gtk.enable = !isGnome && desktop != "umbriel";
           helix.enable = true;
           fzf.enable = true;
           btop.enable = true;

@@ -3,13 +3,11 @@
   flake.modules.nixos.media-music-assistant =
 { config, pkgs, lib, ... }:
 let
-  pywidevine = pkgs.python3Packages.pywidevine;
   pycryptodome = pkgs.python3Packages.pycryptodome;
   aiosendspin = pkgs.python3Packages.aiosendspin;
   asyncUpnpClient = pkgs.python3Packages.async-upnp-client;
   pychromecast = pkgs.python3Packages.pychromecast;
   extraPythonPath = pkgs.python3.pkgs.makePythonPath [
-    pywidevine
     pycryptodome
     aiosendspin
     asyncUpnpClient
@@ -21,20 +19,11 @@ let
   };
 in
 {
-  nixpkgs.overlays = [
-    (final: prev: {
-      shaka-packager = prev.shaka-packager.overrideAttrs (old: {
-        env = (old.env or { }) // { NIX_CFLAGS_COMPILE = "-Wno-error -fno-char8_t"; };
-      });
-    })
-  ];
-
   services.music-assistant = {
     enable = true;
     providers = [
       "airplay"
       "alexa"
-      "apple_music"
       "chromecast"
       "dlna"
       "filesystem_local"
@@ -54,10 +43,7 @@ in
       ReadWritePaths = [ "/srv/media/library/music" ];
       MemoryDenyWriteExecute = lib.mkForce false;
 
-      StateDirectory = lib.mkForce [
-        "music-assistant"
-        "music-assistant/widevine_cdm"
-      ];
+      StateDirectory = lib.mkForce [ "music-assistant" ];
     };
 
     environment.PYTHONPATH = lib.mkForce "${maWithProviders.pythonPath}:${extraPythonPath}";

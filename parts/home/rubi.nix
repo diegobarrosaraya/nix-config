@@ -38,7 +38,7 @@
       colorscheme.iconFolderColor = "black";
       # The base is dark; `theme light|dark|toggle` switches to this one and back.
       colorscheme.specialisations.light = {
-        type = "colors-light";
+        type = "google-light";
         mode = "light";
       };
 
@@ -49,7 +49,7 @@
         cli-rmpc
         cli-zathura
         desktop-common
-        desktop-sway
+        desktop-umbriel
         desktop-zennotes-theme
         ai
       ];
@@ -57,9 +57,8 @@
       home.packages = [
         customPkgs.coderabbit-cli
         customPkgs.ekphos
-        customPkgs.orca
-        customPkgs.grok-bot
         pkgs.zennotes-desktop
+        inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
         customPkgs.zennotes-cli
         pkgs.insync
         pkgs.nodejs_24
@@ -98,9 +97,12 @@
             system = pkgs.stdenv.hostPlatform.system;
             config.allowUnfree = true;
           }).claude-agent-acp;
-        profiles = lib.mapAttrs (_: p: lib.recursiveUpdate p {
-          mcpServers = { inherit (config.programs.mcp-config.standardFormat.mcpServers) notes; };
-        }) (privateConfig.rubiClaudeProfiles or { });
+        profiles = lib.mapAttrs (
+          _: p:
+          lib.recursiveUpdate p {
+            mcpServers = { inherit (config.programs.mcp-config.standardFormat.mcpServers) notes; };
+          }
+        ) (privateConfig.rubiClaudeProfiles or { });
       };
 
       # ZenNotes replaced Obsidian. Home-manager's Obsidian module linked four

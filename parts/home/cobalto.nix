@@ -67,43 +67,6 @@ in
     secretEnv = aiSecretEnv;
   };
 
-  programs.jcode-config = {
-    enable = true;
-    opencodeGo.enable = true;
-    opencodeZen.enable = true;
-
-    profiles =
-      lib.optionalAttrs ((privateConfig.workProfile or null) != null) {
-        work = {
-          scriptName = "jcw";
-          mcpServers = null;
-          config = privateConfig.jcodeWorkConfig or { };
-        };
-      }
-      // {
-        personal = {
-          scriptName = "jcp";
-          mcpServers = null;
-          config = (import ./features/ai/_opencode-personal.nix).config;
-        };
-      };
-
-    dispatcher.contexts = {
-      personal = {
-        scriptName = "jcp";
-        apiKeyEnvVar = "OPENCODE_API_KEY";
-      };
-    }
-    // lib.optionalAttrs ((privateConfig.workProfile or null) != null) {
-      work = {
-        scriptName = "jcw";
-        apiKeyEnvVar = privateConfig.workInferenceEnvVar;
-      };
-    };
-
-    secretEnv = aiSecretEnv;
-  };
-
   programs.claude-desktop-config.enable = lib.mkForce false;
 
   # Token-based Claude accounts: personal here, work ones from the private repo.

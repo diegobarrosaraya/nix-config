@@ -153,7 +153,7 @@ via Samba + Syncthing; servarr state is on `/nix/storage/servarr`.
 
 ```mermaid
 flowchart TD
-  diego[Diego] --> oc[OpenCode / Claude Code / jcode]
+  diego[Diego] --> oc[OpenCode / Claude Code]
   oc --> litellm[LiteLLM :4000 on cobalto]
   litellm --> providers[Free & paid providers]
   oc --> local[llama.cpp :11435 / Ollama :11434]
@@ -213,7 +213,7 @@ host's `impermanence.nix`.
 Per-host feature selection (`parts/home/{cobalto,rubi}.nix`) pulls from
 `parts/home/features/{ai,audio,cli,desktop}`. Shared modules include stylix
 theming, colors, monitors, bar, zellij, fish/nushell, git, SSH, XDG. AI tooling
-(opencode, mcp, jcode, claude-code, cursor, agent-accounts, skills, system
+(opencode, mcp, claude-code, cursor, agent-accounts, skills, system
 prompt) comes from the `nix-ai-tooling` input.
 
 ## Deploy & operations

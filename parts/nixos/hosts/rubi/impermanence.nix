@@ -58,25 +58,8 @@
       "/var/lib/systemd/credential.secret"
     ];
 
-    users.diego = {
-      directories = [
-        "Documents"
-        "Downloads"
-        "Music"
-        "Pictures"
-        "Videos"
-        "Projects"
-        ".ssh"
-        ".config"
-        ".local"
-        ".cache"
-
-        ".config/syncthing"
-
-      ];
-
-      files = [ ];
-    };
+    # No per-user directories: /home/diego is persisted whole above. Separate binds for Downloads,
+    # .local and the rest put mount boundaries in the home, and file managers cannot trash across them.
   };
 
   fileSystems."/nix/persist" = {

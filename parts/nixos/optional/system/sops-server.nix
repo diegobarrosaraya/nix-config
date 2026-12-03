@@ -15,11 +15,6 @@
       group = "root";
       mode = "0400";
     };
-    "cloudflare-zone-token" = {
-      owner = "root";
-      group = "root";
-      mode = "0400";
-    };
 
     "turn-shared-secret" = {
       owner = "root";

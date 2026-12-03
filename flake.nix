@@ -22,6 +22,30 @@
 
     stylix.url = "github:danth/stylix";
 
+    # Helium is not in nixpkgs. Third-party flake that wraps the upstream AppImage.
+    helium = {
+      url = "github:AlvaroParker/helium-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Desktop stack for rubi. No nixpkgs.follows: the cachix branches only hit their binary caches with their own pins.
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    luciole.url = "github:noctalia-dev/luciole";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+
+    # Official Noctalia plugins, pinned by flake.lock and used as a read-only `path` source (no flake.nix). The community repo is too large to pin over a slow link, so Noctalia fetches it itself.
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
+    };
+
+    # CLI behind the Noctalia ai-usagebar plugin. Not in nixpkgs.
+    ai-usagebar = {
+      url = "github:akitaonrails/ai-usagebar";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     vital-presets = {
       url = "github:Miserlou/VitalPresets";
       flake = false;

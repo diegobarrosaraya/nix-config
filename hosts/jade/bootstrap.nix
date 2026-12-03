@@ -1,5 +1,4 @@
 # Ad hoc nix-on-droid bootstrap zip with jade's sshd and authorized keys baked in.
-# Build: scripts/build-jade-bootstrap.sh
 # Only the ssh part of jade goes in. The full config (llama.cpp, cli modules) uses
 # the flake's nixpkgs, while the bootstrap is pinned to nix-on-droid's own nixpkgs,
 # so run `nix-on-droid switch --flake .#jade` after first login for the rest.

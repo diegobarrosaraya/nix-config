@@ -35,6 +35,8 @@ in
         ZENNOTES_DEFAULT_VAULT_PATH = cfg.vaultPath;
         ZENNOTES_BROWSE_ROOTS = cfg.vaultPath;
         ZENNOTES_ALLOWED_ORIGINS = "https://notes.minerales.network";
+        # Newer server versions reject any Host header not listed here (403 through nginx).
+        ZENNOTES_ALLOWED_HOSTS = "notes.minerales.network";
 
         ZENNOTES_ALLOW_INSECURE_NOAUTH = "1";
       };

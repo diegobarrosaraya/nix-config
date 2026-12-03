@@ -12,7 +12,6 @@ let
     inputs.ai-tooling.homeManagerModules.claude-desktop-config
     colors
     inputs.ai-tooling.homeManagerModules.cursor-config
-    inputs.ai-tooling.homeManagerModules.jcode-config
     inputs.ai-tooling.homeManagerModules.mcp-config
     monitors
     inputs.ai-tooling.homeManagerModules.opencode-config
@@ -53,7 +52,7 @@ in
     "diego@rubi" = mkHome {
       entrypoint = config.flake.modules.homeManager.rubi;
       extraModules = [ inputs.private-config.homeManagerModules.workExtras ];
-      desktop = "sway";
+      desktop = "umbriel";
     };
   };
 }

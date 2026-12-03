@@ -47,7 +47,7 @@ content = {
                     # Re-enroll TPM2 after firmware/Secure Boot changes:
                     #   systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 \
                     #     --unlock-key-file=/run/secrets/luks-passphrase <device>
-                    # FIDO2 (script: scripts/cobalto-luks-fido2-enroll.sh).
+                    # FIDO2: enroll with systemd-cryptenroll --fido2-device=auto <device>.
                     # Drop a YubiKey slot when lost:
                     #   cryptsetup luksKillSlot <device> <slot>
                     crypttabExtraOpts = [ "fido2-device=auto" "tpm2-device=auto" ];

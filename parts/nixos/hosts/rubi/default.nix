@@ -44,7 +44,7 @@
     # the old /run/current-system/sw store path.
     { imports = [ { imports = [ inputs.private-config.nixosModules.work ]; } ]; }
 
-    desktop-environments-sway
+    desktop-environments-umbriel
   ];
 
   console = {
@@ -133,8 +133,9 @@
     firewall = {
       enable = true;
 
-      allowedTCPPorts = [ 22 22000 ];
-      allowedUDPPorts = [ 22000 21027 ];
+      # 53317: LocalSend (TCP receive, UDP multicast discovery)
+      allowedTCPPorts = [ 22 22000 53317 ];
+      allowedUDPPorts = [ 22000 21027 53317 ];
       trustedInterfaces = [ "tailscale0" ];
     };
   };

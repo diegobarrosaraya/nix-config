@@ -15,25 +15,25 @@
       # Fixed named workspaces on 1 to 4 (Web, Files, Agents, Notes). The rest are plain numbers.
       workspaces = {
         "1" = {
-          name = "Web";
+          name = "web";
           app = "zen";
           key = "f";
           launch = "zen";
         };
         "2" = {
-          name = "Files";
+          name = "files";
           app = "files";
           key = "e";
           launch = "alacritty --class files -e superfile";
         };
         "3" = {
-          name = "Agents";
+          name = "agents";
           app = "zellij-agents";
           key = "a";
           launch = "alacritty --class zellij-agents -e zellij attach --create agents";
         };
         "4" = {
-          name = "Notes";
+          name = "notes";
           app = "ZenNotes";
           key = "n";
           launch = "zennotes-desktop";
@@ -379,8 +379,8 @@
             gaps = {
               inner = 15;
               outer = 15;
-              smartGaps = "on";
-              smartBorders = "on";
+              smartGaps = "off";
+              smartBorders = "off";
             };
 
             colors = lib.mkForce {
@@ -606,7 +606,8 @@
               ) (map toString (lib.range 1 10))
             )
             // lib.mapAttrs' (
-              _: v: lib.nameValuePair "Mod4+${v.key}" "exec launch-or-focus ${lib.escapeShellArg v.app} ${v.name} ${v.launch}"
+              _: v:
+              lib.nameValuePair "Mod4+${v.key}" "exec launch-or-focus ${lib.escapeShellArg v.app} ${v.name} ${v.launch}"
             ) workspaces;
 
             modes = {
@@ -629,7 +630,7 @@
             titlebar_border_thickness 0
             titlebar_padding 0 0
 
-            output * bg #${colors.base00} solid_color
+            output * bg /home/diego/Pictures/Wallpapers/wolfgang-hasselmann-Zfcl8A8yosA-unsplash.jpg fill 
             default_border pixel ${toString config.desktop.borderWidth}
 
             bindgesture swipe:4:left workspace prev

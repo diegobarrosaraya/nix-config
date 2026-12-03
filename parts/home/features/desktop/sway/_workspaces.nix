@@ -59,7 +59,7 @@ let
     "10" = {
       nameless = true;
     };
-    "Web" = {
+    "web" = {
       icon = "e87a";
       app = "zen";
       key = "f";
@@ -67,18 +67,18 @@ let
       persistent = true;
       autostart = 2;
     };
-    "Files" = {
+    "files" = {
       icon = "ea85";
       launcher = "superfile-launcher";
       key = "e";
       persistent = true;
       autostart = 5;
     };
-    "Agents" = {
+    "agents" = {
       icon = "e65f"; # Material auto_awesome
       persistent = true;
     };
-    "Notes" = {
+    "notes" = {
       icon = "e9f4";
       app = "zennotes";
       key = "n";

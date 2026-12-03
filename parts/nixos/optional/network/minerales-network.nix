@@ -57,6 +57,11 @@ in
     };
   };
 
+  # A failed order keeps the unit in a 15 min auto-restart wait, and deploy-rs
+  # rolls back while any unit is in that state. Restart it when the token
+  # changes, so a rotated token is tried at once instead of 15 min later.
+  sops.secrets."cloudflare-dns-token".restartUnits = [ "acme-order-renew-minerales.network.service" ];
+
   users.users.nginx.extraGroups = [ "acme" ];
 
   services.nginx = {

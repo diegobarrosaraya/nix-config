@@ -29,18 +29,22 @@
       folders = {
         "${config.home.homeDirectory}/Music" = {
           id = "media-music";
+          ignorePerms = true;
           devices = [ "cobalto" ];
         };
         "${config.home.homeDirectory}/Books" = {
           id = "media-books";
+          ignorePerms = true;
           devices = [ "cobalto" ];
         };
         "${config.home.homeDirectory}/Documents" = {
           id = "media-documents";
+          ignorePerms = true;
           devices = [ "cobalto" ];
         };
         "${config.home.homeDirectory}/Notes" = {
           id = "media-obsidian";
+          ignorePerms = true;
           devices = [
             "cobalto"
             "grafito"
@@ -48,10 +52,12 @@
         };
         "${config.home.homeDirectory}/Projects" = {
           id = "media-projects";
+          ignorePerms = true;
           devices = [ "cobalto" ];
         };
         "${config.home.homeDirectory}/Pictures" = {
           id = "media-pictures";
+          ignorePerms = true;
           devices = [ "cobalto" ];
         };
       };
@@ -62,7 +68,31 @@
     syncthing
   ];
 
-  home.file.".config/syncthing/.stfolder".text = "";
+
+  # .stignore is never synced, so each machine declares its own. Keep the file
+  # manager's .Trash-* out of every synced folder. force: Projects/.stignore
+  # existed before home-manager owned it.
+  home.file =
+    lib.genAttrs
+      (map (d: "${d}/.stignore") [ "Music" "Books" "Documents" "Notes" "Pictures" ])
+      (_: { text = ".Trash-*\n"; force = true; })
+    // {
+      ".config/syncthing/.stfolder".text = "";
+      "Projects/.stignore" = {
+        force = true;
+        text = ''
+          (?d).git
+          node_modules
+          target
+          .direnv
+          result
+          __pycache__
+          .venv
+          .cache
+          .Trash-*
+        '';
+      };
+    };
 
   xdg.userDirs.extraConfig = {
     OBSIDIAN = "${config.home.homeDirectory}/Notes";

@@ -26,14 +26,14 @@
           "sway/workspaces"
           "sway/mode"
           "custom/scratchpad"
+          "custom/meeting-rec"
+          "custom/mic"
         ];
-        modules-center = [ "sway/window" ];
+        modules-center = [ "group/worldclocks" ];
       };
 
       baseSize = fonts.sizes.desktop + 4;
       trayIconSize = baseSize;
-
-      u = code: builtins.fromJSON ''"\u${code}"'';
 
       workspaces = import ./_workspaces.nix {
         inherit lib colors;
@@ -41,24 +41,16 @@
       };
 
       pipe = "<span foreground='#${colors.base03}'>|</span>";
-      iconRam = builtins.fromJSON ''"\udb80\udf5b"'';
-      iconCb = u "e8e8";
-      iconLock = u "e897";
-      iconServer = u "e875";
-      iconSync = u "e627";
-      iconCloud = u "e2bd";
-      iconShare = u "e80d";
-      iconCamera = u "e412";
-      # State glyphs shared by the cb/tailscale/cobalto/syncthing modules so a
-      # down/warning state is readable by shape, not just by waybar's color class.
-      iconStateError = u "e5c9";
-      iconStateWarning = u "e002";
+      # Text labels, no icons. A bad state adds a suffix ("!" error, "off", "?" warning)
+      # so it is readable without relying on waybar's color class.
+      iconStateError = "!";
+      iconStateWarning = "?";
 
       waybar-cb = pkgs.writeShellScriptBin "waybar-cb" ''
         if systemctl is-active --quiet cbagentd; then
-          printf '{"text":"%s","class":"ok","tooltip":"CB agent running"}\n' "${iconCb}"
+          printf '{"text":"cb","class":"ok","tooltip":"CB agent running"}\n'
         else
-          printf '{"text":"%s","class":"error","tooltip":"CB agent not running"}\n' "${iconStateError}"
+          printf '{"text":"cb %s","class":"error","tooltip":"CB agent not running"}\n' "${iconStateError}"
         fi
       '';
 
@@ -66,7 +58,7 @@
         DATA=$(${lib.getExe pkgs.tailscale} status --json 2>/dev/null) || DATA=""
 
         if [ -z "$DATA" ]; then
-          printf '{"text":"%s","class":"error","tooltip":"tailscale unavailable"}\n' "${iconStateError}"
+          printf '{"text":"ts %s","class":"error","tooltip":"tailscale unavailable"}\n' "${iconStateError}"
           exit 0
         fi
 
@@ -75,16 +67,16 @@
 
         case "$STATE" in
           Running)
-            printf '{"text":"%s","class":"ok","tooltip":"Tailscale up — %s peer(s) online"}\n' "${iconLock}" "$PEERS"
+            printf '{"text":"ts","class":"ok","tooltip":"Tailscale up — %s peer(s) online"}\n' "$PEERS"
             ;;
           Stopped)
-            printf '{"text":"%s","class":"off","tooltip":"Tailscale stopped"}\n' "${iconStateError}"
+            printf '{"text":"ts off","class":"off","tooltip":"Tailscale stopped"}\n'
             ;;
           NeedsLogin|NoState)
-            printf '{"text":"%s","class":"warning","tooltip":"Tailscale: %s"}\n' "${iconStateWarning}" "$STATE"
+            printf '{"text":"ts %s","class":"warning","tooltip":"Tailscale: %s"}\n' "${iconStateWarning}" "$STATE"
             ;;
           *)
-            printf '{"text":"%s","class":"warning","tooltip":"Tailscale: %s"}\n' "${iconStateWarning}" "$STATE"
+            printf '{"text":"ts %s","class":"warning","tooltip":"Tailscale: %s"}\n' "${iconStateWarning}" "$STATE"
             ;;
         esac
       '';
@@ -94,16 +86,16 @@
 
         case "$OUT" in
           *Connected*)
-            printf '{"text":"%s","class":"ok","tooltip":"WARP connected"}\n' "${iconCloud}"
+            printf '{"text":"warp","class":"ok","tooltip":"WARP connected"}\n'
             ;;
           *Disconnected*)
-            printf '{"text":"%s","class":"off","tooltip":"WARP disconnected"}\n' "${iconStateError}"
+            printf '{"text":"warp off","class":"off","tooltip":"WARP disconnected"}\n'
             ;;
           *Registration*Missing*)
-            printf '{"text":"%s","class":"warning","tooltip":"WARP not enrolled"}\n' "${iconStateWarning}"
+            printf '{"text":"warp %s","class":"warning","tooltip":"WARP not enrolled"}\n' "${iconStateWarning}"
             ;;
           *)
-            printf '{"text":"%s","class":"error","tooltip":"WARP unavailable"}\n' "${iconStateError}"
+            printf '{"text":"warp %s","class":"error","tooltip":"WARP unavailable"}\n' "${iconStateError}"
             ;;
         esac
       '';
@@ -112,9 +104,9 @@
         RESULT=$(ping -c 1 -W 2 cobalto 2>&1)
         if echo "$RESULT" | grep -q 'time='; then
           LATENCY=$(echo "$RESULT" | grep -oP 'time=\K[0-9.]+')
-          printf '{"text":"%s","class":"ok","tooltip":"cobalto: %s ms"}\n' "${iconServer}" "$LATENCY"
+          printf '{"text":"cobalto","class":"ok","tooltip":"cobalto: %s ms"}\n' "$LATENCY"
         else
-          printf '{"text":"%s","class":"error","tooltip":"cobalto unreachable"}\n' "${iconStateError}"
+          printf '{"text":"cobalto %s","class":"error","tooltip":"cobalto unreachable"}\n' "${iconStateError}"
         fi
       '';
 
@@ -126,7 +118,7 @@
           | awk -v m="$monitors" 'BEGIN { n = split(m, a, "\n"); for (i = 1; i <= n; i++) mon[a[i]] = 1 } !($2 in mon)' \
           | wc -l)
         if [ "$count" -gt 0 ]; then
-          ${lib.getExe pkgs.jq} -cn --arg t "${pipe} [ ${u "f130"}  mic ]" '{text: $t, class: "critical", tooltip: "Microphone in use"}'
+          ${lib.getExe pkgs.jq} -cn --arg t "${pipe} [ mic ]" '{text: $t, class: "critical", tooltip: "Microphone in use"}'
         else
           printf '{"text":""}\n'
         fi
@@ -134,9 +126,9 @@
 
       waybar-jack = pkgs.writeShellScriptBin "waybar-jack" ''
         if systemctl --user is-active --quiet pipewire; then
-          printf '{"text":"%s","class":"ok","tooltip":"JACK (pipewire-jack) running"}\n' "${u "efe6"}"
+          printf '{"text":"jack","class":"ok","tooltip":"JACK (pipewire-jack) running"}\n'
         else
-          printf '{"text":"%s","class":"error","tooltip":"JACK (pipewire) not running"}\n' "${iconStateError}"
+          printf '{"text":"jack %s","class":"error","tooltip":"JACK (pipewire) not running"}\n' "${iconStateError}"
         fi
       '';
 
@@ -151,23 +143,23 @@
         fi
 
         if [ -z "''${APIKEY:-}" ]; then
-          printf '{"text":"%s","class":"error","tooltip":"Syncthing: API key not found"}\n' "${iconStateError}"
+          printf '{"text":"sync %s","class":"error","tooltip":"Syncthing: API key not found"}\n' "${iconStateError}"
           exit 0
         fi
 
         DATA=$(${lib.getExe pkgs.curl} -sf -H "X-API-Key: $APIKEY" http://127.0.0.1:8384/rest/system/connections 2>/dev/null) || DATA=""
 
         if [ -z "$DATA" ]; then
-          printf '{"text":"%s","class":"error","tooltip":"Syncthing: not reachable"}\n' "${iconStateError}"
+          printf '{"text":"sync %s","class":"error","tooltip":"Syncthing: not reachable"}\n' "${iconStateError}"
           exit 0
         fi
 
         CONNECTED=$(printf '%s' "$DATA" | ${lib.getExe pkgs.jq} '[.connections // {} | to_entries[] | select(.value.connected == true)] | length')
-        printf '{"text":"%s","class":"ok","tooltip":"Syncthing: %s device(s) connected"}\n' "${iconSync}" "$CONNECTED"
+        printf '{"text":"sync","class":"ok","tooltip":"Syncthing: %s device(s) connected"}\n' "$CONNECTED"
       '';
 
       waybar-jocalsend-icon = pkgs.writeShellScriptBin "waybar-jocalsend-icon" ''
-        printf '{"text":"%s","tooltip":"jocalsend"}\n' "${iconShare}"
+        printf '{"text":"send","tooltip":"jocalsend"}\n'
       '';
 
       waybar-jocalsend = pkgs.writeShellScriptBin "waybar-jocalsend" ''
@@ -189,7 +181,7 @@
       '';
 
       waybar-droidcam-icon = pkgs.writeShellScriptBin "waybar-droidcam-icon" ''
-        printf '{"text":"%s","tooltip":"droidcam"}\n' "${iconCamera}"
+        printf '{"text":"cam","tooltip":"droidcam"}\n'
       '';
 
       waybar-droidcam = pkgs.writeShellScriptBin "waybar-droidcam" ''
@@ -250,10 +242,10 @@
       waybar-meeting-rec-status = pkgs.writeShellScriptBin "waybar-meeting-rec-status" ''
         state="''${XDG_RUNTIME_DIR:-/tmp}/meeting-rec"
         if [ -f "$state" ] && kill -0 "$(head -n1 "$state")" 2>/dev/null; then
-          ${lib.getExe pkgs.jq} -cn --arg t "${u "e061"}" --arg f "$(tail -n1 "$state")" \
-            '{text: $t, class: "recording", tooltip: "Recording: \($f)\nClick to stop"}'
+          ${lib.getExe pkgs.jq} -cn --arg f "$(tail -n1 "$state")" \
+            '{text: "REC", class: "recording", tooltip: "Recording: \($f)\nClick to stop"}'
         else
-          printf '{"text":"%s","class":"idle","tooltip":"Record a meeting"}\n' "${u "e029"}"
+          printf '{"text":"rec","class":"idle","tooltip":"Record a meeting"}\n'
         fi
       '';
 
@@ -305,9 +297,9 @@
         COUNT=$(${lib.getExe pkgs.jq} '[.. | objects | select(.type == "con" and .scratchpad_state? and .scratchpad_state != "none")] | length' < <(swaymsg -t get_tree))
 
         if [ "$COUNT" -gt 0 ]; then
-          printf '{"text":"%s %s","class":"has-items","tooltip":"%s window(s) in scratchpad"}\n' "${u "e53b"}" "$COUNT" "$COUNT"
+          printf '{"text":"scratch %s","class":"has-items","tooltip":"%s window(s) in scratchpad"}\n' "$COUNT" "$COUNT"
         else
-          printf '{"text":"%s","class":"empty","tooltip":"Scratchpad empty"}\n' "${u "e53b"}"
+          printf '{"text":"scratch","class":"empty","tooltip":"Scratchpad empty"}\n'
         fi
       '';
 
@@ -318,9 +310,9 @@
       };
 
       networkModule = {
-        format-wifi = "${pipe} ${u "f1eb"}  {essid}";
-        format-ethernet = "${pipe} ${u "f1eb"}  {ifname}";
-        format-disconnected = "${pipe} [ ${u "f127"}  down ]";
+        format-wifi = "${pipe} net {essid}";
+        format-ethernet = "${pipe} net {ifname}";
+        format-disconnected = "${pipe} [ net down ]";
         tooltip-format-wifi = "{essid} ({signalStrength}%)";
         tooltip-format-ethernet = "{ifname}";
         on-click = "alacritty -e wifitui";
@@ -348,50 +340,45 @@
 
         "custom/location-clock" = locationClockModule;
 
-        "sway/window" = {
-          format = "{title}";
-          max-length = 70;
-        };
-
         clock = {
-          format = "${u "f017"}  {:%a %d %b  %H:%M}";
+          format = "{:%a %d %b  %H:%M}";
           tooltip-format = "<tt><small>{calendar}</small></tt>";
         };
 
         "clock#palo-alto" = {
           timezone = "America/Los_Angeles";
-          format = "Palo Alto  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "Palo Alto, {:%A, %b %d}";
         };
 
         "clock#london" = {
           timezone = "Europe/London";
-          format = "London  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "London, {:%A, %b %d}";
         };
 
         "clock#paris" = {
           timezone = "Europe/Paris";
-          format = "Paris  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "Paris, {:%A, %b %d}";
         };
 
         "clock#australia" = {
           timezone = "Australia/Sydney";
-          format = "Sydney  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "Sydney, {:%A, %b %d}";
         };
 
         "clock#santiago" = {
           timezone = "America/Santiago";
-          format = "Santiago  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "Santiago, {:%A, %b %d}";
         };
 
         "clock#utc" = {
           timezone = "UTC";
-          format = "UTC  {:%H:%M}";
-          tooltip-format = "{:%A, %b %d}";
+          format = "{:%H:%M}";
+          tooltip-format = "UTC, {:%A, %b %d}";
         };
 
         "group/worldclocks" = {
@@ -495,16 +482,16 @@
         };
 
         mpris = {
-          format = "${pipe} ${u "f001"}  {dynamic}";
-          format-paused = "${pipe} ${u "f001"}  {dynamic}";
+          format = "${pipe} {dynamic}";
+          format-paused = "${pipe} {dynamic}";
           dynamic-len = 28;
         };
 
         idle_inhibitor = {
           format = "{icon}";
           format-icons = {
-            activated = "${u "e8f4"}";
-            deactivated = "${u "e8f5"}";
+            activated = "awake";
+            deactivated = "idle";
           };
         };
 
@@ -512,16 +499,16 @@
           format = "{icon}";
           tooltip-format = "Power profile: {profile}";
           format-icons = {
-            default = "${u "e8ac"}";
-            performance = "${u "ea0b"}";
-            balanced = "${u "eaf6"}";
-            power-saver = "${u "ea35"}";
+            default = "pwr";
+            performance = "perf";
+            balanced = "bal";
+            power-saver = "save";
           };
         };
 
         temperature = {
           critical-threshold = 80;
-          format = "${u "f076"} {temperatureC}°C";
+          format = "temp {temperatureC}°C";
           tooltip = true;
         };
 
@@ -532,8 +519,8 @@
             critical = 95;
           };
           format = "";
-          format-warning = "${pipe} [ ${u "f0a0"}  {path} {percentage_used}% ]";
-          format-critical = "${pipe} [ ${u "f0a0"}  {path} {percentage_used}% ]";
+          format-warning = "${pipe} [ disk {path} {percentage_used}% ]";
+          format-critical = "${pipe} [ disk {path} {percentage_used}% ]";
           tooltip-format = "{used} used / {total} ({percentage_used}%)";
           interval = 30;
         };
@@ -573,22 +560,22 @@
           };
           modules = [
             "pulseaudio"
-            "custom/jack"
             "mpris"
+            "custom/jack"
             "wireplumber"
           ];
         };
 
         pulseaudio = {
-          format = "${pipe} ${u "f028"}  {volume}%";
-          format-muted = "${pipe} [ ${u "f026"}  muted ]";
-          format-bluetooth = "${pipe} ${u "f025"}  {volume}%";
+          format = "${pipe} vol {volume}%";
+          format-muted = "${pipe} [ vol muted ]";
+          format-bluetooth = "${pipe} bt vol {volume}%";
           on-click = "alacritty -e wiremix";
         };
 
         wireplumber = {
-          format = "${u "e050"}";
-          format-muted = "${u "e04f"}";
+          format = "wp";
+          format-muted = "wp muted";
         };
 
         "group/services" = {
@@ -617,10 +604,10 @@
             warning = 70;
             critical = 95;
           };
-          format = "${pipe} ${u "f2db"}  {usage}%";
-          format-warning = "${pipe} [ ${u "f2db"}  {usage}% ]";
-          format-critical = "${pipe} [ ${u "f2db"}  {usage}% ]";
-          format-alt = "${pipe} ${u "f2db"}  {avg_frequency} GHz";
+          format = "${pipe} cpu {usage}%";
+          format-warning = "${pipe} [ cpu {usage}% ]";
+          format-critical = "${pipe} [ cpu {usage}% ]";
+          format-alt = "${pipe} cpu {avg_frequency} GHz";
           tooltip = true;
           interval = 5;
           on-click = "alacritty -e ${pkgs.bottom}/bin/btm";
@@ -631,18 +618,17 @@
             warning = 75;
             critical = 90;
           };
-          format = "${pipe} ${iconRam}  {used:0.1f}G";
-          format-warning = "${pipe} [ ${iconRam}  {used:0.1f}G ]";
-          format-critical = "${pipe} [ ${iconRam}  {used:0.1f}G ]";
-          format-alt = "${pipe} ${iconRam}  {used:0.1f}GiB/{total:0.1f}GiB";
+          format = "${pipe} mem {used:0.1f}G";
+          format-warning = "${pipe} [ mem {used:0.1f}G ]";
+          format-critical = "${pipe} [ mem {used:0.1f}G ]";
+          format-alt = "${pipe} mem {used:0.1f}GiB/{total:0.1f}GiB";
           tooltip-format = "{used:0.1f}G / {total:0.1f}G";
           interval = 5;
           on-click = "alacritty -e ${pkgs.bottom}/bin/btm";
         };
 
         backlight = {
-          format = "{icon} {percent}%";
-          format-icons = [ "${u "e430"}" ];
+          format = "bright {percent}%";
         };
 
         battery = {
@@ -650,18 +636,11 @@
             warning = 30;
             critical = 15;
           };
-          format = "${pipe} {icon}  {capacity}%";
-          format-warning = "${pipe} [ {icon}  {capacity}% ]";
-          format-critical = "${pipe} [ {icon}  {capacity}% ]";
-          format-charging = "${pipe} ${u "f0e7"}  {capacity}%";
-          format-plugged = "${pipe} ${u "f1e6"}  {capacity}%";
-          format-icons = [
-            "${u "f244"}"
-            "${u "f243"}"
-            "${u "f242"}"
-            "${u "f241"}"
-            "${u "f240"}"
-          ];
+          format = "${pipe} bat {capacity}%";
+          format-warning = "${pipe} [ bat {capacity}% ]";
+          format-critical = "${pipe} [ bat {capacity}% ]";
+          format-charging = "${pipe} chg {capacity}%";
+          format-plugged = "${pipe} ac {capacity}%";
         };
 
         "battery#percentage" = {
@@ -675,12 +654,12 @@
         network = networkModule;
 
         bluetooth = {
-          format = "${pipe} ${u "e1a7"}";
-          format-on = "${pipe} ${u "e1a7"}";
+          format = "${pipe} bt";
+          format-on = "${pipe} bt";
           format-off = "";
           format-disabled = "";
-          format-connected = "${pipe} ${u "e1a7"}";
-          format-connected-battery = "${pipe} ${u "e1a7"} {device_battery_percentage}%";
+          format-connected = "${pipe} bt";
+          format-connected-battery = "${pipe} bt {device_battery_percentage}%";
           format-no-controller = "";
           tooltip-format = "{controller_alias}\t{controller_address}\n\n{status}";
           tooltip-format-connected = "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}";
@@ -689,8 +668,37 @@
           on-click = "alacritty -e bluetuith";
         };
       };
+      # Laptop panel bar: no hardware monitors, no music, no services drawer.
+      laptopConfig = pkgs.writeText "waybar-laptop.json" (
+        builtins.toJSON (
+          common
+          // {
+            output = laptop;
+            modules-right = [
+              "network"
+              "pulseaudio"
+              "battery"
+            ];
+          }
+          // sharedModules
+        )
+      );
     in
     {
+      # Second waybar, only for the laptop panel while it is the only screen.
+      # kanshi starts and stops it per profile (see kanshi.nix).
+      systemd.user.services.waybar-laptop = {
+        Unit = {
+          Description = "Waybar on the laptop panel when standalone";
+          PartOf = [ "sway-session.target" ];
+        };
+        Service = {
+          ExecStart = "${lib.getExe config.programs.waybar.package} -c ${laptopConfig} -s ${config.xdg.configHome}/waybar/style.css";
+          Restart = "on-failure";
+          LimitNOFILE = 1048576;
+        };
+      };
+
       # swaybar is replaced by waybar.
       wayland.windowManager.sway.config.bars = lib.mkForce [ ];
 
@@ -709,9 +717,6 @@
             // {
               output = "!${laptop}";
               modules-right = [
-                "custom/meeting-rec"
-                "custom/mic"
-                "mpris"
                 "custom/sep"
                 "group/services"
                 "disk"
@@ -719,30 +724,8 @@
                 "memory"
                 "network"
                 "bluetooth"
-                "pulseaudio"
+                "group/audio"
                 "battery"
-                "custom/sep#clocks"
-                "group/worldclocks"
-              ];
-            }
-            // sharedModules
-          )
-          # Laptop panel: no music and no services drawer.
-          (
-            common
-            // {
-              output = laptop;
-              modules-right = [
-                "custom/meeting-rec"
-                "custom/mic"
-                "disk"
-                "cpu"
-                "memory"
-                "network"
-                "pulseaudio"
-                "battery"
-                "custom/sep#clocks"
-                "group/worldclocks"
               ];
             }
             // sharedModules
@@ -752,7 +735,7 @@
         style = ''
 
           * {
-            font-family: "${fonts.monospace.name}", "Material Symbols Filled";
+            font-family: "${fonts.monospace.name}";
             font-size: ${toString baseSize}px;
             border: none;
             border-radius: 0;
@@ -807,11 +790,6 @@
           #mode {
             background-color: #${colors.base0E};
             color: #${colors.base00};
-            padding: 0 10px;
-          }
-
-          #window {
-            color: #${colors.base04};
             padding: 0 10px;
           }
 
@@ -917,21 +895,6 @@
           #custom-scratchpad {
             padding: 0 12px;
             color: #${colors.base07};
-          }
-
-          #custom-cb,
-          #custom-tailscale,
-          #custom-warp,
-          #custom-cobalto,
-          #custom-jack,
-          #custom-syncthing,
-          #custom-jocalsend-icon,
-          #custom-droidcam-icon,
-          #custom-meeting-rec,
-          #custom-scratchpad,
-          #idle_inhibitor,
-          #power-profiles-daemon {
-            font-family: "Material Symbols Filled";
           }
 
           #custom-meeting-rec.idle {

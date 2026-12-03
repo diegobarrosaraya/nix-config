@@ -127,27 +127,12 @@
       };
     });
 
-    music-assistant = prev.music-assistant.overrideAttrs (old: {
-      postPatch = (old.postPatch or "") + ''
-        substituteInPlace music_assistant/providers/apple_music/constants.py \
-          --replace '"/usr/local/bin/widevine_cdm"' '"/var/lib/music-assistant/widevine_cdm"'
-      '';
-    });
-
     python3Packages = if final.stdenv.hostPlatform.system != "i686-linux" then
       prev.python3Packages.override {
         overrides = self: super: {
           python-miio = super.python-miio.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [ ./python-miio-click-8-compat.patch ];
           });
-
-          pymp4 = self.callPackage ../../pkgs/pymp4 { };
-
-          pywidevine = self.callPackage ../../pkgs/pywidevine {
-            inherit (final) shaka-packager;
-          };
-
-          construct = self.callPackage ../../pkgs/construct { };
 
           authcaptureproxy = super.authcaptureproxy.overridePythonAttrs (_old: {
             doCheck = false;

@@ -17,6 +17,7 @@ lib.mkIf enableKanshi {
     settings = [
       {
         profile.name = "docked";
+        profile.exec = [ "systemctl --user stop waybar-laptop" ];
         profile.outputs = [
           {
             criteria = "Lenovo Group Limited 0x403C Unknown";
@@ -40,6 +41,7 @@ lib.mkIf enableKanshi {
       # Must come before partial-samsung, which matches the same two outputs.
       {
         profile.name = "laptop-samsung";
+        profile.exec = [ "systemctl --user stop waybar-laptop" ];
         profile.outputs = [
           {
             criteria = "Lenovo Group Limited 0x403C Unknown";
@@ -60,11 +62,12 @@ lib.mkIf enableKanshi {
       # the half-unplugged state matches nothing and eDP-1 stays disabled.
       {
         profile.name = "partial-arzopa";
+        profile.exec = [ "systemctl --user stop waybar-laptop" ];
         profile.outputs = [
           {
             criteria = "Lenovo Group Limited 0x403C Unknown";
             position = "0,0";
-            scale = 1.0;
+            scale = 1.5;
           }
           { criteria = "GWD ARZOPA *"; }
         ];
@@ -72,11 +75,12 @@ lib.mkIf enableKanshi {
 
       {
         profile.name = "partial-samsung";
+        profile.exec = [ "systemctl --user stop waybar-laptop" ];
         profile.outputs = [
           {
             criteria = "Lenovo Group Limited 0x403C Unknown";
             position = "0,0";
-            scale = 1.0;
+            scale = 1.5;
           }
           { criteria = "Samsung Electric Company LS27A600U *"; }
         ];
@@ -84,6 +88,7 @@ lib.mkIf enableKanshi {
 
       {
         profile.name = "undocked";
+        profile.exec = [ "systemctl --user start waybar-laptop" ];
         profile.outputs = [
           {
             criteria = "Lenovo Group Limited 0x403C Unknown";

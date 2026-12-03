@@ -376,7 +376,6 @@
         bar
         inputs.ai-tooling.homeManagerModules.opencode-config
         inputs.ai-tooling.homeManagerModules.mcp-config
-        inputs.ai-tooling.homeManagerModules.jcode-config
         inputs.ai-tooling.homeManagerModules.antigravity-config
         inputs.ai-tooling.homeManagerModules.claude-code-config
         inputs.ai-tooling.homeManagerModules.agent-accounts

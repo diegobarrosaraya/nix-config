@@ -178,6 +178,7 @@ let
     "memory_query_rewrite" "tts_audio_tags" "voice_chat" "triage_specifier"
     "kanban_decomposer" "profile_describer" "goal_judge" "curator" "monitor"
     "background_review" "moa_reference" "moa_aggregator"
+    "group_router"
   ];
   laptopSettings = {
     model = {

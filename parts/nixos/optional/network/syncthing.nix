@@ -56,11 +56,13 @@
       folders = {
         "media-projects" = {
           path = "/srv/media/Repos";
+          ignorePerms = true;
           devices = [ "rubi" ];
         };
 
         "media-documents" = {
           path = "/srv/media/Documents";
+          ignorePerms = true;
           devices = [
             "grafito"
             "jade"
@@ -70,6 +72,7 @@
 
         "media-obsidian" = {
           path = "/srv/media/Obsidian/obsidiana";
+          ignorePerms = true;
           devices = [
             "grafito"
             "jade"
@@ -79,6 +82,7 @@
 
         "media-music" = {
           path = "/srv/media/library/music";
+          ignorePerms = true;
           devices = [
             "agata"
             "rubi"
@@ -87,6 +91,7 @@
 
         "media-pictures" = {
           path = "/srv/media/Pictures";
+          ignorePerms = true;
           devices = [
             "grafito"
             "jade"
@@ -96,6 +101,7 @@
 
         "media-books" = {
           path = "/srv/media/library/books";
+          ignorePerms = true;
           devices = [ "rubi" ];
         };
 
@@ -114,6 +120,30 @@
     serviceConfig = {
       MemoryHigh = "4G";
       MemoryMax = "6G";
+      # New dirs and files must stay group-writable for group media.
+      UMask = lib.mkForce "0002";
+    };
+  };
+
+  # Safety net: other media-owned tools created dirs as 755 (Meetings, Surge XT)
+  # and Syncthing, which runs as diego, could not write into them. Dirs only:
+  # Syncthing replaces files by rename, so it needs dir write, not file write.
+  # setfacl, not chmod: on dirs with an ACL (hermes has one on Repos) chmod only
+  # raises the mask and leaves the group entry at r-x, so the check lies.
+  systemd.services.syncthing-fix-perms = {
+    description = "Make synced directories group-writable";
+    path = [ pkgs.findutils pkgs.acl ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      find ${lib.escapeShellArgs (lib.mapAttrsToList (_: f: f.path) config.services.syncthing.settings.folders)} \
+        -type d -exec setfacl -m g::rwx {} +
+    '';
+  };
+  systemd.timers.syncthing-fix-perms = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1h";
     };
   };
 
@@ -132,6 +162,14 @@
     "d /srv/media/Pictures/Photos 0750 media media -"
     "d /srv/media/Pictures/Screenshots 0750 media media -"
 
+    # A file manager on rubi put .Trash-1000 inside a synced folder. Its 0700
+    # dirs (owned by media) broke the Syncthing watcher. f+ rewrites the file.
+    "f+ /srv/media/Repos/.stignore 0664 diego media - .Trash-*"
+    "f+ /srv/media/Documents/.stignore 0664 diego media - .Trash-*"
+    "f+ /srv/media/Obsidian/obsidiana/.stignore 0664 diego media - .Trash-*"
+    "f+ /srv/media/Pictures/.stignore 0664 diego media - .Trash-*"
+    "f+ /srv/media/library/music/.stignore 0664 diego media - .Trash-*"
+    "f+ /srv/media/library/books/.stignore 0664 diego media - .Trash-*"
   ];
 
   networking.firewall = {
