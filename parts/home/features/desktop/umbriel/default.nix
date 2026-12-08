@@ -174,6 +174,8 @@
         launchOrFocus
         pkgs.zoom-us
         pkgs.bitwarden-cli
+        # gtk.enable is false, so gtk.iconTheme would install nothing. The name is set through dconf below.
+        config.stylix.icons.package
       ];
 
       # Declarative base in ~/.config/noctalia/config.toml. Changes made in the Settings GUI land in
@@ -420,10 +422,6 @@
       };
 
       # The Stylix gtk target is off here (Noctalia owns gtk.css), so it never applies the icon theme. Set it directly.
-      gtk.iconTheme = {
-        inherit (config.stylix.icons) package;
-        name = config.stylix.icons.dark;
-      };
       dconf.settings."org/gnome/desktop/interface".icon-theme = config.stylix.icons.dark;
 
       programs.luciole = {
