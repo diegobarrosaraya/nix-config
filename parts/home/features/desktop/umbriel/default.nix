@@ -196,6 +196,9 @@
               "prponkshe/umbriel-displays"
               "levi/warp" # drives warp-cli/warp-svc from network-cloudflare-warp
               "felipeartur/ai-usagebar" # CLI comes from ai-tools.nix
+              "avivbintangaringga/nix-monitor"
+              "rylos/syncthing"
+              "noctalia/wallhaven"
             ];
             # An explicit list replaces the default git sources. Path sources are never updated by Noctalia.
             source = [
@@ -415,6 +418,13 @@
           };
         };
       };
+
+      # The Stylix gtk target is off here (Noctalia owns gtk.css), so it never applies the icon theme. Set it directly.
+      gtk.iconTheme = {
+        inherit (config.stylix.icons) package;
+        name = config.stylix.icons.dark;
+      };
+      dconf.settings."org/gnome/desktop/interface".icon-theme = config.stylix.icons.dark;
 
       programs.luciole = {
         enable = true;
