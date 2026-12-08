@@ -43,6 +43,7 @@
     # with nix-diff). Drop the nesting if you no longer care about matching
     # the old /run/current-system/sw store path.
     { imports = [ { imports = [ inputs.private-config.nixosModules.work ]; } ]; }
+    inputs.private-config.nixosModules.workVanta
 
     desktop-environments-umbriel
   ];
