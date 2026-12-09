@@ -26,6 +26,40 @@
       # The packaged launchers ship an icon the YAMIS pack cannot theme (a store-path PNG for Prisma,
       # an app-only name for ZenNotes), so point them at generic YAMIS icons.
       xdg.desktopEntries = {
+        "dev.noctalia.luciole" = {
+          name = "Luciole";
+          genericName = "File Manager";
+          comment = "Browse and manage files";
+          exec = "luciole %F";
+          icon = "system-file-manager";
+          categories = [ "System" "FileTools" "FileManager" ];
+          mimeType = [ "inode/directory" ];
+          startupNotify = true;
+          settings.StartupWMClass = "dev.noctalia.luciole";
+        };
+        "dev.noctalia.luciole-chooser" = {
+          name = "Luciole File Chooser";
+          exec = "luciole --file-chooser-service";
+          icon = "system-file-manager";
+          noDisplay = true;
+        };
+        bottom = {
+          name = "bottom";
+          genericName = "System Monitor";
+          comment = "A customizable cross-platform graphical process/system monitor for the terminal.";
+          exec = "btm";
+          icon = "utilities-system-monitor";
+          terminal = true;
+          categories = [ "System" "ConsoleOnly" "Monitor" ];
+        };
+        syncthing-ui = {
+          name = "Syncthing Web UI";
+          genericName = "File synchronization UI";
+          comment = "Opens Syncthing's Web UI in the default browser (Syncthing must already be started).";
+          exec = "syncthing browser";
+          icon = "syncthingtray";
+          categories = [ "Network" "FileTransfer" "P2P" ];
+        };
         prisma-access-browser = {
           name = "Prisma Access Browser";
           comment = "Palo Alto Prisma Access Browser";
