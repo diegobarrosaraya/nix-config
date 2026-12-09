@@ -167,6 +167,17 @@
             action = "window-toggle-maximize-to-edges";
             repeat = false;
           };
+          # Sway's Mod4+Shift+space. Replaces upstream's move-to-scratchpad on this key.
+          keybinds."Mod+Shift+Space" = {
+            action = "window-toggle-floating";
+            repeat = false;
+          };
+          # Sway's Mod4+Shift+minus. Showing stays on upstream's Mod+Tab (scratchpad-focus-next),
+          # because upstream uses Mod+Minus to shrink the column.
+          keybinds."Mod+Shift+Minus" = {
+            action = "window-move-to-scratchpad";
+            repeat = false;
+          };
           keybinds."Mod+N" = {
             action = "window-minimize";
             repeat = false;
