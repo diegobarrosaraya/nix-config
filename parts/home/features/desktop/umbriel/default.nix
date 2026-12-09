@@ -23,6 +23,27 @@
       upstream = builtins.fromTOML (builtins.readFile "${inputs.umbriel}/examples/config.toml");
     in
     {
+      # The packaged launchers ship an icon the YAMIS pack cannot theme (a store-path PNG for Prisma,
+      # an app-only name for ZenNotes), so point them at generic YAMIS icons.
+      xdg.desktopEntries = {
+        prisma-access-browser = {
+          name = "Prisma Access Browser";
+          comment = "Palo Alto Prisma Access Browser";
+          exec = "prisma-access-browser --no-sandbox %U";
+          icon = "chromium";
+          categories = [ "Network" "WebBrowser" ];
+          mimeType = [ "text/html" "text/xml" "application/xhtml+xml" "x-scheme-handler/http" "x-scheme-handler/https" ];
+        };
+        zennotes-desktop = {
+          name = "ZenNotes";
+          comment = "Keyboard-first local Markdown notes";
+          exec = "zennotes-desktop %U";
+          icon = "gnote";
+          categories = [ "Office" "Utility" "TextEditor" ];
+          mimeType = [ "text/markdown" "x-scheme-handler/zennotes" ];
+          settings.StartupWMClass = "ZenNotes";
+        };
+      };
       imports = [
         inputs.umbriel.homeModules.default
         inputs.noctalia.homeModules.default
