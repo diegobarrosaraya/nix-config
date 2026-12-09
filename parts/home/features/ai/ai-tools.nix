@@ -16,7 +16,7 @@
   # mermaid-cli (mmdc) renders diagrams to PNG for guides, next to the pretty-mermaid skill.
   # ai-usagebar reads plan usage for every tool and profile; the Noctalia ai-usagebar plugin runs it by name.
   home.packages = [
-    pkgs.pi-coding-agent pkgs.mermaid-cli pkgs.code-cursor pkgs.grok-build pkgs.acli
+    pkgs.pi-coding-agent pkgs.mermaid-cli pkgs.grok-build pkgs.acli
     inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
   # pi reads user MCP servers from here (standard format); only the notes vault.
