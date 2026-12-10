@@ -39,7 +39,10 @@
           ProtectHome = true;
           PrivateTmp = true;
           PrivateDevices = true;
-          RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
+          # AF_UNIX and AF_NETLINK are needed: with only INET and INET6 wireproxy exits 1 at once with
+          # "address family not supported by protocol" (first deploy, 2026-12-10, rolled back). Tested in a
+          # transient systemd-run unit with this sandbox before the fix went in.
+          RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" ];
         };
       };
 
