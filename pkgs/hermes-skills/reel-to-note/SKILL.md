@@ -9,7 +9,10 @@ Turn one short-video URL into a vault note.
 
 ## Steps
 
-1. Run `reel-transcribe '<url>'` in the terminal. Use only the URL the user sent. Quote it.
+1. Check the URL first. If it has any character other than letters, digits and `: / ? = & . _ @ % -`,
+   stop and tell the user. The shell reads the command line before the tool can check it.
+   For Instagram and TikTok, cut everything from `?` on.
+   Then run `reel-transcribe '<url>'` in the terminal. Use only the URL the user sent. Quote it.
    - Stdout is the transcript. It takes 15 seconds to a few minutes.
    - Exit 2: the URL is not an Instagram, YouTube or TikTok video. Tell the user. Do not retry.
    - Exit 3: download failed. Tell the user which message was printed. Do not retry more than once.

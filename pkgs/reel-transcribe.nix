@@ -6,6 +6,8 @@
 # Exit 2: bad usage or a URL outside the allowlist. Exit 3: download or transcription failed.
 {
   pkgs,
+  # An argument so the check can swap in a stub: the sandbox has no network.
+  ytDlp ? pkgs.yt-dlp,
   # Multilingual on purpose: a ".en" model would mangle Spanish reels.
   model ? pkgs.fetchurl {
     url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin";
@@ -14,15 +16,14 @@
 }:
 pkgs.writeShellApplication {
   name = "reel-transcribe";
-  runtimeInputs = with pkgs; [
-    yt-dlp
+  runtimeInputs = [ ytDlp ] ++ (with pkgs; [
     ffmpeg-headless
     whisper-cpp
     coreutils
     findutils
     gawk
     gnused
-  ];
+  ]);
   text = ''
     usage() {
       echo "usage: reel-transcribe <url> | --vtt-to-text <file.vtt>" >&2
@@ -76,7 +77,7 @@ pkgs.writeShellApplication {
       fi
     fi
     common=(--no-playlist --no-warnings --cache-dir "$tmp/cache" --max-filesize 100M
-      --match-filter "duration<=?600 & !is_live")
+      --match-filter "duration<=?300 & !is_live")
 
     if [ "$is_file" = 0 ] && [[ $input =~ $yt_re ]]; then
       timeout 60 yt-dlp "''${common[@]}" "''${cookies[@]}" --skip-download --write-subs --write-auto-subs \
@@ -103,7 +104,9 @@ pkgs.writeShellApplication {
       audio=$tmp/a.wav
     fi
 
-    ffmpeg -nostdin -loglevel error -i "$audio" -ar 16000 -ac 1 "$tmp/a16.wav" \
+    # -t 300: Instagram reports no duration, so the yt-dlp filter cannot cap it. This keeps Whisper's run
+    # time inside its 300 s timeout (it ran at about a third of real time on rubi, 4 threads).
+    ffmpeg -nostdin -loglevel error -i "$audio" -t 300 -ar 16000 -ac 1 "$tmp/a16.wav" \
       || { echo "reel-transcribe: audio conversion failed" >&2; exit 3; }
 
     # Whisper invents text on silence ("you", "Thanks for watching"), so near-silent audio never reaches it.

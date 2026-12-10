@@ -446,6 +446,21 @@ in
   # result, the caption cleaner and the temp-dir cleanup are pinned here. No network in the sandbox:
   # the download paths are covered by the live test (docs/superpowers/plans/2026-12-10-reel-to-hermes.md).
   flake.checks.x86_64-linux.reel-transcribe =
+    let
+      # Fake yt-dlp variants. Each logs its arguments to $ARGS_LOG and finds the -o output template, then:
+      # "nofile" exits 0 and writes nothing (what yt-dlp does when --match-filter skips a video),
+      # "fail" exits 1, "vtt" writes an original-language caption file, "wav" writes 3 s of silence.
+      stub = body: pkgs.writeShellScriptBin "yt-dlp" ''
+        printf '%s\n' "$@" >> "$ARGS_LOG"
+        while [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done
+        ${body}
+      '';
+      withStub = body: "${import ../pkgs/reel-transcribe.nix { inherit pkgs; ytDlp = stub body; }}/bin/reel-transcribe";
+      rtNoFile = withStub "exit 0";
+      rtFail = withStub "exit 1";
+      rtVtt = withStub ''printf 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nhello from stub\n' > "$out.en-orig.vtt"'';
+      rtWav = withStub ''${pkgs.ffmpeg-headless}/bin/ffmpeg -loglevel error -f lavfi -i anullsrc=r=16000:cl=mono -t 3 "$(dirname "$out")/a.wav"'';
+    in
     pkgs.runCommand "reel-transcribe"
       { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; }
       ''
@@ -482,6 +497,26 @@ in
         printf 'WEBVTT\nKind: captions\nLanguage: en\n\n00:00:00.000 --> 00:00:02.000 align:start position:0%%\nhello<00:00:00.500><c> world</c>\n\n00:00:02.000 --> 00:00:03.000\nhello world\nthis is a test\n' > c.vtt
         run 0 $rt --vtt-to-text c.vtt
         [ "$(cat out)" = 'hello world this is a test' ] || { echo "FAIL: caption text:"; cat out; exit 1; }
+
+        # The download paths, with a fake yt-dlp. Each of these was a live bug or a live failure mode.
+        export ARGS_LOG=$PWD/args.log
+        ig=https://www.instagram.com/reel/abc/
+        yt=https://www.youtube.com/shorts/abc
+        # yt-dlp exits 0 when its filter skips the video: no audio file must mean exit 3, not an empty note.
+        run 3 ${rtNoFile} $ig
+        grep -q "no audio downloaded" err || { echo "FAIL: skipped video not reported"; cat err; exit 1; }
+        run 3 ${rtFail} $ig
+        grep -q "download failed" err || { echo "FAIL: failed download not reported"; cat err; exit 1; }
+        # YouTube captions win: one paragraph, no Whisper.
+        run 0 ${rtVtt} $yt
+        [ "$(cat out)" = "hello from stub" ] || { echo "FAIL: caption path:"; cat out; exit 1; }
+        # Download, convert, silence check, in that order.
+        run 0 ${rtWav} $ig
+        grep -q "no speech" err || { echo "FAIL: silent download not reported"; cat err; exit 1; }
+        # Arguments that fixed live failures: a missing duration must pass the filter (Instagram sends none),
+        # the cap is 300 s, and only the original-language captions are asked for (translations gave HTTP 429).
+        grep -Fxq 'duration<=?300 & !is_live' args.log || { echo "FAIL: match-filter"; cat args.log; exit 1; }
+        grep -Fxq '.*-orig,en' args.log || { echo "FAIL: sub-langs"; cat args.log; exit 1; }
 
         # Every run above must have removed its temp dir.
         [ -z "$(find $TMPDIR -maxdepth 1 -name 'reel-transcribe.*')" ] || { echo "FAIL: temp dir left behind"; exit 1; }
