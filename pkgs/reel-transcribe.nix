@@ -33,7 +33,7 @@ pkgs.writeShellApplication {
     # it scrolls). A line a speaker really says twice is lost too; fine for notes, not for quotes.
     vtt_to_text() {
       sed -e '/^WEBVTT/d' -e '/^NOTE/d' -e '/^Kind:/d' -e '/^Language:/d' -e '/-->/d' \
-        -e 's/<[^>]*>//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$1" | awk 'NF && !seen[$0]++'
+        -e 's/<[^>]*>//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$1" | awk 'NF && !seen[$0]++' | paste -sd' ' -
     }
 
     [ $# -ge 1 ] || usage
@@ -80,8 +80,9 @@ pkgs.writeShellApplication {
 
     if [ "$is_file" = 0 ] && [[ $input =~ $yt_re ]]; then
       timeout 60 yt-dlp "''${common[@]}" "''${cookies[@]}" --skip-download --write-subs --write-auto-subs \
-        --sub-langs "en.*,es.*,.*-orig" --sub-format vtt -o "$tmp/sub" -- "$input" >&2 || true
-      # shortcut: takes the first caption file by name ("-orig", the spoken language, sorts before "en.vtt");
+        --sub-langs ".*-orig,en" --sub-format vtt -o "$tmp/sub" -- "$input" >&2 || true
+      # shortcut: takes the first caption file by name ("-orig", the spoken language, sorts before "en.vtt"). Other
+      # languages are not requested: YouTube also lists machine translations, and fetching them gave HTTP 429.
       # a video with several languages may give the wrong one. Whisper below is the fallback.
       sub=$(find "$tmp" -maxdepth 1 -name 'sub*.vtt' | sort | head -n1)
       if [ -n "$sub" ]; then

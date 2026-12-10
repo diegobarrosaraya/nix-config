@@ -481,7 +481,7 @@ in
         # Auto-captions repeat a line while it scrolls and carry inline timing tags.
         printf 'WEBVTT\nKind: captions\nLanguage: en\n\n00:00:00.000 --> 00:00:02.000 align:start position:0%%\nhello<00:00:00.500><c> world</c>\n\n00:00:02.000 --> 00:00:03.000\nhello world\nthis is a test\n' > c.vtt
         run 0 $rt --vtt-to-text c.vtt
-        [ "$(cat out)" = "$(printf 'hello world\nthis is a test')" ] || { echo "FAIL: caption text:"; cat out; exit 1; }
+        [ "$(cat out)" = 'hello world this is a test' ] || { echo "FAIL: caption text:"; cat out; exit 1; }
 
         # Every run above must have removed its temp dir.
         [ -z "$(find $TMPDIR -maxdepth 1 -name 'reel-transcribe.*')" ] || { echo "FAIL: temp dir left behind"; exit 1; }
