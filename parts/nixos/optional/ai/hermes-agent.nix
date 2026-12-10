@@ -267,7 +267,12 @@ in
     environmentFiles = [ config.sops.templates."hermes.env".path ];
 
     # The security profile scans with gitleaks through hermes-security-scan.
-    extraPackages = [ pkgs.gitleaks (import ../../../../pkgs/hermes-security-scan.nix { inherit pkgs; }) ];
+    extraPackages = [
+      pkgs.gitleaks
+      (import ../../../../pkgs/hermes-security-scan.nix { inherit pkgs; })
+      # reel-transcribe, for the reel-to-note skill below.
+      (import ../../../../pkgs/reel-transcribe.nix { inherit pkgs; })
+    ];
 
     # Not a secret, so it may live in the Nix store. A non-loopback public URL
     # turns on the dashboard login gate (basic auth, set in hermes.env) even
@@ -351,6 +356,8 @@ in
     };
     # Its bundled obsidian skill reads the vault with file tools instead.
     settings.skills.disabled = [ "obsidian" ];
+    # Our own skills (pkgs/hermes-skills/<name>/SKILL.md): reel-to-note files short videos into Hermes/Reels/.
+    settings.skills.external_dirs = [ "${../../../../pkgs/hermes-skills}" ];
 
     mcpServers.github = lib.mkIf (!laptop) {
       command = "${pkgs.github-mcp-server}/bin/github-mcp-server";

@@ -441,4 +441,62 @@ in
         PY
         touch $out
       '';
+
+  # reel-transcribe runs on whatever URL a chat message carries, so the allowlist, the silent-audio
+  # result, the caption cleaner and the temp-dir cleanup are pinned here. No network in the sandbox:
+  # the download paths are covered by the live test (docs/superpowers/plans/2026-12-10-reel-to-hermes.md).
+  flake.checks.x86_64-linux.reel-transcribe =
+    pkgs.runCommand "reel-transcribe"
+      { nativeBuildInputs = [ pkgs.ffmpeg-headless ]; }
+      ''
+        export HOME=$PWD TMPDIR=$PWD/tmp
+        mkdir -p $TMPDIR
+        rt=${import ../pkgs/reel-transcribe.nix { inherit pkgs; }}/bin/reel-transcribe
+
+        # run WANT ARGS...: stdout lands in out, stderr in err
+        run() {
+          want=$1; shift
+          set +e; "$@" > out 2> err; rc=$?; set -e
+          [ "$rc" = "$want" ] || { echo "FAIL: $* gave $rc, wanted $want"; cat err; exit 1; }
+        }
+
+        for u in file:///etc/passwd http://169.254.169.254/ https://example.com/reel/abc \
+                 https://instagram.com.evil.com/reel/abc/ https://www.youtube.com.evil.com/shorts/abc \
+                 https://www.youtube.com/playlist?list=abc --exec=id "" ; do
+          run 2 $rt "$u"
+          [ ! -s out ] || { echo "FAIL: refused URL printed on stdout: $u"; exit 1; }
+        done
+        run 2 $rt
+        run 2 $rt a b
+
+        # Local files are refused unless the test switch is on.
+        ffmpeg -loglevel error -f lavfi -i anullsrc=r=16000:cl=mono -t 3 silence.wav
+        run 2 $rt "$PWD/silence.wav"
+
+        # Silence: exit 0, empty stdout, a "no speech" line on stderr.
+        REEL_ALLOW_FILE=1 run 0 $rt "$PWD/silence.wav"
+        [ -z "$(tr -d '[:space:]' < out)" ] || { echo "FAIL: silence gave text:"; cat out; exit 1; }
+        grep -q "no speech" err || { echo "FAIL: no 'no speech' line"; cat err; exit 1; }
+
+        # Auto-captions repeat a line while it scrolls and carry inline timing tags.
+        printf 'WEBVTT\nKind: captions\nLanguage: en\n\n00:00:00.000 --> 00:00:02.000 align:start position:0%%\nhello<00:00:00.500><c> world</c>\n\n00:00:02.000 --> 00:00:03.000\nhello world\nthis is a test\n' > c.vtt
+        run 0 $rt --vtt-to-text c.vtt
+        [ "$(cat out)" = "$(printf 'hello world\nthis is a test')" ] || { echo "FAIL: caption text:"; cat out; exit 1; }
+
+        # Every run above must have removed its temp dir.
+        [ -z "$(find $TMPDIR -maxdepth 1 -name 'reel-transcribe.*')" ] || { echo "FAIL: temp dir left behind"; exit 1; }
+        touch $out
+      '';
+
+  # The reel-to-note skill is only useful if its directory is registered and the tool it calls is on
+  # Hermes's PATH. A rename of either side would otherwise fail silently, in chat.
+  flake.checks.x86_64-linux.hermes-reel-skill =
+    let
+      dirs = hermes.settings.skills.external_dirs or [ ];
+      hasSkill = lib.any (d: builtins.pathExists "${d}/reel-to-note/SKILL.md") dirs;
+      hasTool = lib.any (p: lib.hasInfix "reel-transcribe" (p.name or "")) hermes.extraPackages;
+    in
+    assert hasSkill || throw "hermes: no skills.external_dirs entry holds reel-to-note/SKILL.md";
+    assert hasTool || throw "hermes: reel-transcribe is not in extraPackages";
+    pkgs.runCommand "hermes-reel-skill" { } "touch $out";
 }
