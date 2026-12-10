@@ -20,6 +20,7 @@
     cobalto-hardware-configuration
 
     network-tailscale
+    network-warp-proxy
     desktop-devices
     network-hosts
     system-environment
