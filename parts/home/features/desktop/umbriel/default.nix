@@ -103,13 +103,17 @@
             {
               match.app_id = "^zoom$";
               default_workspace = "ZOOM";
-              # Popups, share toolbar and settings float; the main windows below tile.
-              default_floating = true;
             }
+            # Zoom reuses windows and retitles them after they open, and placement keys apply once.
+            # A blanket float with a tile exception for the main titles therefore tiled the
+            # notification. Float only known popup titles instead; main windows tile by default.
+            # Titles come from community sway/i3 configs (madic-creates/Sway-DE, edran and jonschoning
+            # dotfiles) and from this machine's `umbriel windows --json`. Not confirmed against Zoom docs.
+            # Sway re-runs for_window on every title change; Umbriel does not, so no float-all-then-tile.
             {
               match.app_id = "^zoom$";
-              match.title = "^(Zoom Workplace|Zoom Meeting|Meeting)";
-              default_floating = false;
+              match.title = "^(zoom|Choose ONE of the audio conference options|zoom_linux_float_message_reminder|zoom_linux_float_video_window|as_toolbar|ZPToolBarParentWin|Settings|Zoom|Chat|Participants|Reactions|menu window)$";
+              default_floating = true;
             }
           ];
           keybinds."Mod+Z" = {
