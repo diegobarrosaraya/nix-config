@@ -518,6 +518,18 @@ in
         grep -Fxq 'duration<=?300 & !is_live' args.log || { echo "FAIL: match-filter"; cat args.log; exit 1; }
         grep -Fxq '.*-orig,en' args.log || { echo "FAIL: sub-langs"; cat args.log; exit 1; }
 
+        # A dead connection must fail fast: yt-dlp's default is 10 retries with no socket timeout (120 s lost on cobalto).
+        grep -Fxq -- '--socket-timeout' args.log || { echo "FAIL: no socket timeout"; cat args.log; exit 1; }
+
+        # The proxy is for Instagram only: its CDN node is unreachable from cobalto's ISP, the others are fine.
+        export REEL_PROXY=socks5h://127.0.0.1:1
+        ARGS_LOG=$PWD/args-ig.log run 3 ${rtNoFile} $ig
+        grep -Fxq -- '--proxy' args-ig.log && grep -Fxq 'socks5h://127.0.0.1:1' args-ig.log \
+          || { echo "FAIL: Instagram did not get the proxy"; cat args-ig.log; exit 1; }
+        ARGS_LOG=$PWD/args-yt.log run 0 ${rtVtt} $yt
+        if grep -Fq 'socks5h' args-yt.log; then echo "FAIL: YouTube got the proxy"; cat args-yt.log; exit 1; fi
+        unset REEL_PROXY
+
         # Every run above must have removed its temp dir.
         [ -z "$(find $TMPDIR -maxdepth 1 -name 'reel-transcribe.*')" ] || { echo "FAIL: temp dir left behind"; exit 1; }
         touch $out

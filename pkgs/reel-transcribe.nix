@@ -65,8 +65,14 @@ pkgs.writeShellApplication {
     tmp=$(mktemp -d -t reel-transcribe.XXXXXX)
     trap 'rm -rf "$tmp"' EXIT
 
+    # Short retries: a dead connection should fail in about 30 s, not 120 s (yt-dlp's default is 10 retries).
     common=(--no-playlist --no-warnings --cache-dir "$tmp/cache" --max-filesize 100M
-      --match-filter "duration<=?300 & !is_live")
+      --retries 2 --socket-timeout 15 --match-filter "duration<=?300 & !is_live")
+    # Instagram only: its CDN node for some networks is unreachable, so the host may run a proxy (warp-proxy.nix).
+    # YouTube and TikTok stay direct because they work without it.
+    if [ -n "''${REEL_PROXY:-}" ] && [[ $input =~ $ig_re ]]; then
+      common+=(--proxy "$REEL_PROXY")
+    fi
 
     if [ "$is_file" = 0 ] && [[ $input =~ $yt_re ]]; then
       timeout 60 yt-dlp "''${common[@]}" --skip-download --write-subs --write-auto-subs \
