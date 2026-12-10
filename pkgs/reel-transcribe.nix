@@ -65,22 +65,11 @@ pkgs.writeShellApplication {
     tmp=$(mktemp -d -t reel-transcribe.XXXXXX)
     trap 'rm -rf "$tmp"' EXIT
 
-    # yt-dlp rewrites its cookie file as the session rotates, and the shared file may be read-only or in
-    # use by another service, so it gets a private copy that is deleted with the temp dir.
-    cookies=()
-    if [ -n "''${REEL_COOKIES_FILE:-}" ]; then
-      if [ -r "$REEL_COOKIES_FILE" ]; then
-        cp "$REEL_COOKIES_FILE" "$tmp/cookies.txt"
-        cookies=(--cookies "$tmp/cookies.txt")
-      else
-        echo "reel-transcribe: REEL_COOKIES_FILE is not readable, continuing without cookies" >&2
-      fi
-    fi
     common=(--no-playlist --no-warnings --cache-dir "$tmp/cache" --max-filesize 100M
       --match-filter "duration<=?300 & !is_live")
 
     if [ "$is_file" = 0 ] && [[ $input =~ $yt_re ]]; then
-      timeout 60 yt-dlp "''${common[@]}" "''${cookies[@]}" --skip-download --write-subs --write-auto-subs \
+      timeout 60 yt-dlp "''${common[@]}" --skip-download --write-subs --write-auto-subs \
         --sub-langs ".*-orig,en" --sub-format vtt -o "$tmp/sub" -- "$input" >&2 || true
       # shortcut: takes the first caption file by name ("-orig", the spoken language, sorts before "en.vtt"). Other
       # languages are not requested: YouTube also lists machine translations, and fetching them gave HTTP 429.
@@ -97,7 +86,7 @@ pkgs.writeShellApplication {
 
     audio=$input
     if [ "$is_file" = 0 ]; then
-      timeout 120 yt-dlp "''${common[@]}" "''${cookies[@]}" -x --audio-format wav -o "$tmp/a.%(ext)s" -- "$input" >&2 \
+      timeout 120 yt-dlp "''${common[@]}" -x --audio-format wav -o "$tmp/a.%(ext)s" -- "$input" >&2 \
         || { echo "reel-transcribe: download failed" >&2; exit 3; }
       # yt-dlp exits 0 when its filter skips a video, so a missing file is the failure signal.
       [ -s "$tmp/a.wav" ] || { echo "reel-transcribe: no audio downloaded (filtered or unavailable)" >&2; exit 3; }
@@ -124,7 +113,7 @@ pkgs.writeShellApplication {
       || { cat "$tmp/err.txt" >&2; echo "reel-transcribe: transcription failed" >&2; exit 3; }
 
     # Whisper marks silence as "[BLANK_AUDIO]" or "(silence)"; those are not speech.
-    text=$(sed -e '/^[[:space:]]*[[(].*[])][[:space:]]*$/d' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$tmp/out.txt" | awk 'NF')
+    text=$(sed -e '/^[[:space:]]*[[(].*[])][[:space:]]*$/d' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$tmp/out.txt" | awk 'NF' | paste -sd' ' -)
     if [ -z "$text" ]; then
       echo "reel-transcribe: no speech found" >&2
       exit 0
