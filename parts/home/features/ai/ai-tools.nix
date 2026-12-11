@@ -46,6 +46,15 @@
         };
       };
     };
+
+    # The plain `claude` command is the personal profile: no work servers
+    # (jira, confluence, tempo). The global prompt tells agents to use the
+    # nixos and github MCPs and a browser, so keep those. Work servers go to
+    # named profiles (`claude-<name>`), see the private repo.
+    defaultMcpServers = {
+      inherit (config.programs.mcp-config.standardFormat.mcpServers)
+        notes nixos github playwright playwright-sandbox;
+    };
   };
 
   # Extra profiles: ~/.config/claude-code-<name>, launched via claude-<name>.
@@ -62,7 +71,7 @@
       };
     };
     sr = {
-      # Same MCP set as the default profile (mirrors the module's own merge).
+      # Full shared set plus the extras (mirrors the module's own merge).
       mcpServers =
         config.programs.mcp-config.standardFormat.mcpServers
         // config.programs.claude-code-config.extraMcpServers;
@@ -91,5 +100,25 @@
 
   # System prompt
   programs.ai-system-prompt.enable = true;
+
+  # The Herdr phone app only lists herdr-core terminals, so typing `claude` (or a
+  # profile launcher) starts it there and attaches. hc runs programs with the
+  # core's environment: reload env.nu for the work MCP secrets, and pass the
+  # config dir through.
+  programs.nushell.extraConfig = ''
+    def --wrapped hc-claude [prog: string, ...args] {
+      let direct = [-p --print -v --version -h --help mcp config update doctor install plugin auth agents setup-token]
+      if ("HC_TERMINAL_ID" in $env) or ($args | any {|a| $a in $direct }) {
+        ^$prog ...$args
+      } else {
+        let cfg = if "CLAUDE_CONFIG_DIR" in $env { [$"CLAUDE_CONFIG_DIR=($env.CLAUDE_CONFIG_DIR)"] } else { [] }
+        let t = (^hc run --bg --rm --json -- env ...$cfg nu --env-config $nu.env-path ${pkgs.writeText "hc-exec.nu" "def --wrapped main [prog: string, ...args] { exec $prog ...$args }"} $prog ...$args | from json)
+        ^hc attach $t.address
+      }
+    }
+    ${lib.concatMapStrings (name: ''
+      def --wrapped ${name} [...args] { hc-claude ${name} ...$args }
+    '') ([ "claude" ] ++ map (p: "claude-${p}") (lib.attrNames config.programs.claude-code-config.profiles))}
+  '';
 };
 }

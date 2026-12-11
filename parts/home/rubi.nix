@@ -16,6 +16,13 @@
         inherit lib;
         url = "http://cobalto:4000/v1";
       };
+      # Helium renders at the wrong size on Umbriel without an explicit scale.
+      heliumScaled = pkgs.symlinkJoin {
+        name = "helium-scaled";
+        paths = [ inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = "wrapProgram $out/bin/helium --add-flags --force-device-scale-factor=1.5";
+      };
     in
     {
       home.file = litellmFree.pi;
@@ -56,7 +63,8 @@
       home.packages = [
         customPkgs.coderabbit-cli
         pkgs.zennotes-desktop
-        inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
+        pkgs.herdr-desktop # every terminal in it runs on herdr-core, so the phone app lists it
+        heliumScaled
         customPkgs.zennotes-cli
         pkgs.insync
         pkgs.nodejs_24
