@@ -17,6 +17,7 @@
   # ai-usagebar reads plan usage for every tool and profile; the Noctalia ai-usagebar plugin runs it by name.
   home.packages = [
     pkgs.pi-coding-agent pkgs.mermaid-cli pkgs.grok-build pkgs.acli
+    customPkgs.twg-cli # Atlassian Teamwork Graph CLI; `twg login` once per machine
     # nixpkgs now sets LIBSQLITE3_SYS_USE_PKG_CONFIG=1 for every Rust build, so the
     # crate needs a system sqlite (upstream's package expects the bundled one).
     (inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
@@ -95,6 +96,7 @@
       "${inputs.impeccable}/.claude/skills"
       "${customPkgs.pretty-mermaid-skill}"
       "${customPkgs.extra-skills}"
+      "${customPkgs.twg-cli}/share/twg-skills"
     ];
   };
 
