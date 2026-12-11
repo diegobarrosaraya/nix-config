@@ -11,7 +11,6 @@
     shellAliases = {
 
       top = "btm";
-      jqless = "jq -C | less -r";
       n = "nix";
       nd = "nix develop -c $env.SHELL";
       ns = "nix shell";
@@ -108,6 +107,9 @@
       def wh [cmd: string] {
         which $cmd | get path.0 | path expand
       }
+
+      # nushell can only alias single commands, not pipelines
+      def jqless [...args] { $in | ^jq -C ...$args | ^less -r }
 
       def tz [path: string] {
         tar -acf $"($path).tar.zst" $path
