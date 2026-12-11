@@ -3,8 +3,7 @@
   # Light/dark switching on top of colorscheme.specialisations. Stylix themes at
   # build time, so a switch activates the other home-manager specialisation.
   # `theme light|dark|toggle` does it by hand. The choice is kept in
-  # ~/.local/state/theme. After activation, swaymsg and makoctl refresh the
-  # running sway session.
+  # ~/.local/state/theme.
   flake.modules.homeManager.desktop-common-theme-switch =
 { config, lib, pkgs, ... }:
 let
@@ -12,7 +11,7 @@ let
 
   theme = pkgs.writeShellApplication {
     name = "theme";
-    runtimeInputs = with pkgs; [ coreutils gnugrep sway mako ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep ];
     text = ''
       # Mode of the generation this script came from, so of the active one.
       current=${config.colorscheme.mode}
@@ -38,8 +37,6 @@ let
       fi
 
       # Alacritty picks up the change by itself.
-      swaymsg reload >/dev/null 2>&1 || true
-      makoctl reload >/dev/null 2>&1 || true
     '';
   };
 in

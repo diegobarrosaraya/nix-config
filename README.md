@@ -14,7 +14,7 @@ Secrets and customer data live in the separate `nix-private-config` repo (input
 | Machine | Role | Hardware / OS | Notable traits |
 |---|---|---|---|
 | **cobalto** | Headless media + AI + home-automation server | AMD CPU/GPU, SSD, NixOS (impermanence) | btrfs root wipe on boot, `/nix/storage` + `/srv/media`, Tailscale exit node, nginx + ACME |
-| **rubi** | Desktop workstation | Intel CPU, AMD GPU, NixOS (impermanence) | Sway, PipeWire, Docker, Cloudflare WARP, Tailscale client |
+| **rubi** | Desktop workstation | Intel CPU, AMD GPU, NixOS (impermanence) | Umbriel, PipeWire, Docker, Cloudflare WARP, Tailscale client |
 | **jade** | Android phone (Termux) via nix-on-droid | aarch64-linux | SSH on 8022, optional on-device llama.cpp server, Syncthing device |
 
 cobalto and rubi share a Tailscale tailnet (`minerales.network`); rubi can use
@@ -123,7 +123,7 @@ All of the following are reverse-proxied by nginx under
 | po-token-server | — | YouTube PoToken for Jellyfin |
 | Home Assistant Matter | — | |
 
-rubi runs the desktop stack (Sway, PipeWire, Bluetooth, printing, Docker) plus
+rubi runs the desktop stack (Umbriel, PipeWire, Bluetooth, printing, Docker) plus
 Insync and ZenNotes desktop; it consumes cobalto's LiteLLM pool and mounts
 cobalto media over Samba/Tailscale.
 

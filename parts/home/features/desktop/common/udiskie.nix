@@ -9,19 +9,19 @@
       tray: false
   '';
 
-  # Automount on sway-session.target.
+  # Automount with the graphical session.
   systemd.user.services.udiskie = {
     Unit = {
       Description = "udiskie automounter";
-      After = [ "sway-session.target" ];
-      PartOf = [ "sway-session.target" ];
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
     };
     Service = {
       ExecStart = "${pkgs.udiskie}/bin/udiskie";
       Restart = "on-failure";
     };
     Install = {
-      WantedBy = [ "sway-session.target" ];
+      WantedBy = [ "graphical-session.target" ];
     };
   };
 };}
