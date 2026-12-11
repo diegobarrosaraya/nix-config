@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1793979404,
-        "narHash": "sha256-omsz2AjQgcx1dOidvaJ1nOcf0R4DdxDQXmeBj4qvzlc=",
+        "lastModified": 1796907670,
+        "narHash": "sha256-VP5IBjLAmF4NwVPQyap32cOC1kjz3mu14ZTxhA99/q0=",
         "owner": "diegobarrosaraya",
         "repo": "nix-ai-tooling",
-        "rev": "3dbdd63573cf46e7d4e42ad671dad315e265b5ed",
+        "rev": "b149aeba551994b0ec2e100f6dc96f6b8f6b3515",
         "type": "github"
       },
       "original": {
@@ -891,6 +891,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-ytdlp": {
+      "locked": {
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_10": {
       "locked": {
         "lastModified": 1790822859,
@@ -1012,11 +1028,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1793540411,
-        "narHash": "sha256-fiPJ88izTVucjeo2EQ3jk4aWmLg03I1D4vxnX2QjEgE=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0bb2eedc20e4739f29e8045034f2828ad7054f8f",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -1281,11 +1297,11 @@
         "x-context-mcp": "x-context-mcp"
       },
       "locked": {
-        "lastModified": 1796744126,
-        "narHash": "sha256-7CpMf9UTwGxzfUjFMkZ7kVnbJMFhVjTUWoJIdWrbZDM=",
+        "lastModified": 1796907691,
+        "narHash": "sha256-+KZimgpDJ6UNf+wKCUqaRv+t1T3jE8v4SiTHWfNwNdk=",
         "ref": "refs/heads/master",
-        "rev": "4cda1d0e0fe8f28d0d64f6d238485c7117771b92",
-        "revCount": 168,
+        "rev": "1f863b567e012ceb0b6df9bfcda902c7f7d66953",
+        "revCount": 169,
         "type": "git",
         "url": "ssh://git@github.com/diegobarrosaraya/nix-private-config.git"
       },
@@ -1366,6 +1382,7 @@
         "nixgl": "nixgl",
         "nixpkgs": "nixpkgs_6",
         "nixpkgs-acp": "nixpkgs-acp",
+        "nixpkgs-ytdlp": "nixpkgs-ytdlp",
         "nixvirt": "nixvirt",
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",

@@ -17,7 +17,9 @@ in {
     };
     version = mkOption {
       type = types.str;
-      default = "1.2.1";
+      # Keep the major equal to the bgutil-ytdlp-pot-provider plugin in nixpkgs (2.0.2 on 2026-12-09),
+      # or yt-dlp refuses the tokens.
+      default = "2.0.2";
       description = "Version of bgutil-ytdlp-pot-provider to run";
     };
   };

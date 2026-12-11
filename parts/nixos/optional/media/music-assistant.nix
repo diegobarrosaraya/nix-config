@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   flake.modules.nixos.media-music-assistant =
 { config, pkgs, lib, ... }:
@@ -14,7 +14,16 @@ let
     pychromecast
   ];
 
-  maWithProviders = config.services.music-assistant.package.override {
+  # Newer yt-dlp (with its yt-dlp-ejs) from a separate pin, put first on PYTHONPATH so it wins over
+  # the copy bundled with music-assistant.
+  ytdlpPkgs = import inputs.nixpkgs-ytdlp { system = pkgs.stdenv.hostPlatform.system; };
+  # Only yt-dlp and its solver, not their dependency closure, so the other libraries stay as music-assistant has them.
+  ytdlpPythonPath = lib.concatMapStringsSep ":" (p: "${p}/${ytdlpPkgs.python3.sitePackages}") [
+    ytdlpPkgs.python3Packages.yt-dlp
+    ytdlpPkgs.python3Packages.yt-dlp-ejs
+  ];
+
+  maWithProviders =config.services.music-assistant.package.override {
     inherit (config.services.music-assistant) providers;
   };
 in
@@ -46,7 +55,7 @@ in
       StateDirectory = lib.mkForce [ "music-assistant" ];
     };
 
-    environment.PYTHONPATH = lib.mkForce "${maWithProviders.pythonPath}:${extraPythonPath}";
+    environment.PYTHONPATH = lib.mkForce "${ytdlpPythonPath}:${maWithProviders.pythonPath}:${extraPythonPath}";
   };
 
   networking.firewall.allowedTCPPorts = [

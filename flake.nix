@@ -125,6 +125,10 @@
     # Second nixpkgs, used only for claude-agent-acp so the main pin stays put.
     nixpkgs-acp.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Third nixpkgs, used only for yt-dlp in Music Assistant on cobalto. yt-dlp 2026.10.21 cannot solve
+    # YouTube's player JS (deno error addOnDisposeCallback); 2026.11.23 can. Do not move the main pin.
+    nixpkgs-ytdlp.url = "github:nixos/nixpkgs/nixos-unstable";
+
     ai-tooling = {
       url = "github:diegobarrosaraya/nix-ai-tooling";
     };
