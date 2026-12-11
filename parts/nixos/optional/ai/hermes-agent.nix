@@ -264,6 +264,12 @@ in
 
   services.hermes-agent = {
     enable = true;
+    # The flake build stamps version 0.0.0, and the Hermex iOS app refuses servers
+    # older than 0.21.3. The pinned rev is v0.23.0 plus later commits on main.
+    # Update this when the hermes-agent input moves past another release.
+    package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+      version = "0.23.0";
+    };
     environmentFiles = [ config.sops.templates."hermes.env".path ];
 
     # The security profile scans with gitleaks through hermes-security-scan.
