@@ -20,7 +20,6 @@
         exec ${pkgs.electron_44}/libexec/electron/electron \
           ${pkgs.zennotes-desktop}/lib/node_modules/zennotes-monorepo/apps/desktop/out/main/cli.js "$@"
       '';
-      ekphos = pkgs.callPackage ../pkgs/ekphos { src = inputs.ekphos; };
       pretty-mermaid-skill = pkgs.callPackage ../pkgs/pretty-mermaid-skill { src = inputs.pretty-mermaid-skills; };
       extra-skills = pkgs.callPackage ../pkgs/extra-skills { inherit inputs; };
       teams-calls-fetcher = inputs.teams-calls-fetcher.packages.${system}.default;

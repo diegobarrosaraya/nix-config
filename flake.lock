@@ -198,22 +198,6 @@
         "type": "github"
       }
     },
-    "ekphos": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790134990,
-        "narHash": "sha256-TB5J54CL5NmiTDok1SyGGb18ci7IISAljx1IhY0sl4o=",
-        "owner": "hanebox",
-        "repo": "ekphos",
-        "rev": "5031e862d6c6097cc395a4b468fff88d14132df6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hanebox",
-        "repo": "ekphos",
-        "type": "github"
-      }
-    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -1366,7 +1350,6 @@
         "ai-usagebar": "ai-usagebar",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
-        "ekphos": "ekphos",
         "flake-parts": "flake-parts",
         "hardware": "hardware",
         "helium": "helium",

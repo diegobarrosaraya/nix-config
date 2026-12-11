@@ -45,7 +45,6 @@
       imports = with top.config.flake.modules.homeManager; [
         global
         cli
-        cli-ekphos-theme
         cli-rmpc
         cli-zathura
         desktop-common
@@ -56,7 +55,6 @@
 
       home.packages = [
         customPkgs.coderabbit-cli
-        customPkgs.ekphos
         pkgs.zennotes-desktop
         inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
         customPkgs.zennotes-cli
