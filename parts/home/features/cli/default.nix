@@ -48,7 +48,6 @@ in
       teleport
       scope-tui
       antigravity-cli
-      herdr
 
       llm
       claude-monitor

@@ -188,9 +188,9 @@
             action = "window-restore-minimized";
             repeat = false;
           };
-          # Same command as Sway's Mod+A, but focus the existing "agents" window when there is one.
+          # Focus the herdr desktop window when there is one; its agents also show on the phone.
           keybinds."Mod+A" = {
-            action = "spawn umbriel-launch-or-focus herdr-agents alacritty --class herdr-agents -e herdr";
+            action = "spawn umbriel-launch-or-focus herdr-app herdr-app";
             repeat = false;
           };
           # Replaces window-center on Mod+C.
