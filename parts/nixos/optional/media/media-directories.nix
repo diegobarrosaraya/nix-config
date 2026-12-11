@@ -22,10 +22,14 @@
       "samba-smbd.service"
     ];
     after = [ "local-fs.target" ];
+    # The recursive chown/chmod over the whole library takes minutes. A deploy
+    # that changes this unit restarted it, hit the timeout and failed activation.
+    # Run it at boot only, and give it time.
+    restartIfChanged = false;
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      TimeoutStartSec = 60;
+      TimeoutStartSec = "30min";
     };
     script = ''
       set -e
