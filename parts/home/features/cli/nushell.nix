@@ -35,10 +35,6 @@
       getip = "curl ifconfig.me";
       kssh = "kitty +kitten ssh";
 
-      zj = "zellij";
-
-      dev = "zellij --layout dev";
-
       hd = "herdr";
       # ponytail: toad isn't in nixpkgs yet, uvx runs the latest PyPI release on demand
       toad = "uvx --from batrachian-toad toad";
@@ -89,11 +85,11 @@
 
       $env.config.keybindings = ($env.config.keybindings? | default [] | append [
         {
-          name: launch_zellij
+          name: launch_herdr
           modifier: control
           keycode: char_t
           mode: [vi_insert vi_normal emacs]
-          event: { send: executehostcommand cmd: "zellij" }
+          event: { send: executehostcommand cmd: "herdr" }
         }
         {
           name: edit_command
@@ -110,6 +106,12 @@
 
       # nushell can only alias single commands, not pipelines
       def jqless [...args] { $in | ^jq -C ...$args | ^less -r }
+
+      # herdr has no layout files: split an agent pane off to the right, then run the editor here
+      def dev [] {
+        ^herdr pane split --current --direction right --ratio 0.7 --no-focus
+        ^hx
+      }
 
       def tz [path: string] {
         tar -acf $"($path).tar.zst" $path

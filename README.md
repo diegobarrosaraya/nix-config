@@ -212,7 +212,7 @@ host's `impermanence.nix`.
 
 Per-host feature selection (`parts/home/{cobalto,rubi}.nix`) pulls from
 `parts/home/features/{ai,audio,cli,desktop}`. Shared modules include stylix
-theming, colors, monitors, bar, zellij, fish/nushell, git, SSH, XDG. AI tooling
+theming, colors, monitors, bar, herdr, fish/nushell, git, SSH, XDG. AI tooling
 (opencode, mcp, claude-code, cursor, agent-accounts, skills, system
 prompt) comes from the `nix-ai-tooling` input.
 

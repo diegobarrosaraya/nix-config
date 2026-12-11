@@ -14,6 +14,12 @@ in
   xdg.configFile."herdr/config.toml".text = ''
     onboarding = false
 
+    [terminal]
+    default_shell = "nu"
+
+    [ui]
+    copy_on_select = false
+
     [theme]
     name = "terminal"
 

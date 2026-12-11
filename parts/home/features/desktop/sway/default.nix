@@ -28,9 +28,9 @@
         };
         "3" = {
           name = "agents";
-          app = "zellij-agents";
+          app = "herdr-agents";
           key = "a";
-          launch = "alacritty --class zellij-agents -e zellij attach --create agents";
+          launch = "alacritty --class herdr-agents -e herdr";
         };
         "4" = {
           name = "notes";
@@ -105,7 +105,7 @@
           "Mod4+Shift+e          power menu" \
           "Mod4+Escape           lock" \
           "Mod4+1..0             go to workspace number" \
-          "Mod4+f/e/a/n          launch or focus: Web (zen)/Files (superfile)/Agents (zellij)/Notes (zennotes)" \
+          "Mod4+f/e/a/n          launch or focus: Web (zen)/Files (superfile)/Agents (herdr)/Notes (zennotes)" \
           | ${config.launcher.dmenu} --require-match false --prompt-text "keys"
       '';
 
