@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.modules.nixos.apps-bookorbit =
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   sops.secrets."bookorbit-jwt-secret" = { };
@@ -36,6 +36,10 @@
   # The module hardcodes the DB role "bookorbit" over the unix socket; map the
   # media OS user onto it, otherwise peer auth rejects the connection.
   services.postgresql = {
+    # Was PostgreSQL 14 (the 22.11 stateVersion default), which nixpkgs removed.
+    # The data directory is per major version, so 17 starts empty beside the old
+    # /var/lib/postgresql/14. Restore from the dump: docs/postgres-14-to-17.md.
+    package = pkgs.postgresql_17;
     identMap = "bookorbit media bookorbit";
     authentication = lib.mkBefore "local bookorbit bookorbit peer map=bookorbit\n";
   };

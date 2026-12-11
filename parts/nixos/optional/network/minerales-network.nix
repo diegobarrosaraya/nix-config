@@ -48,7 +48,6 @@ in
       domain = "minerales.network";
       extraDomainNames = [ "*.minerales.network" ];
       dnsProvider = "cloudflare";
-      dnsPropagationCheck = true;
       credentialFiles = {
         "CF_DNS_API_TOKEN_FILE" = config.sops.secrets."cloudflare-dns-token".path;
       };
