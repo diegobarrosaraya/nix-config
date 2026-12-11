@@ -51,10 +51,15 @@
       chown -R media:media /nix/storage/servarr
 
       chmod 755 /srv/media
-      chmod -R 750 /srv/media/library
+      chmod 750 /srv/media/library
+      chmod -R 750 /srv/media/library/{movies,series}
+      # Shared folders: keep group write and setgid, the modes tmpfiles gives them.
+      chmod -R u=rwX,g=rwX,o= /srv/media/library/{music,books} /nix/storage/jellyseerr
+      find /srv/media/library/{music,books} -type d -exec chmod g+s {} +
       chmod -R 750 /srv/media/downloads
-      chmod 750 /srv/media/{Incoming,Documents,Obsidian,Repos,Archive,Pictures}
-      chmod -R 750 /nix/storage/{tdarr,qbittorrent,jellyseerr}
+      chmod 750 /srv/media/{Incoming,Obsidian,Archive}
+      chmod 2770 /srv/media/{Documents,Repos,Pictures}
+      chmod -R 750 /nix/storage/{tdarr,qbittorrent}
       chmod 750 /nix/storage/servarr
 
       echo "[media-setup] Directory structure created successfully:"
