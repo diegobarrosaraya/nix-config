@@ -1,12 +1,19 @@
 { ... }:
 {
   flake.modules.homeManager.cli-herdr =
-{ config, ... }:
+{ config, pkgs, ... }:
 let
   inherit (config.colorscheme) colors;
 in
 {
+  # The Herdr mobile app talks to herdr-core over SSH, not to the herdr TUI.
+  home.packages = [ pkgs.herdr-core ];
+
+  # The file is a read-only store symlink, so herdr cannot write
+  # `onboarding = false` itself ("Read-only filesystem"). Set it here.
   xdg.configFile."herdr/config.toml".text = ''
+    onboarding = false
+
     [theme]
     name = "terminal"
 

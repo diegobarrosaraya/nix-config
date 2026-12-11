@@ -164,6 +164,18 @@
       PubkeyAuthentication = true;
       X11Forwarding = false;
     };
+    # Login shell is nushell, which rejects POSIX one-liners such as
+    # `command -v herdr` (the Herdr iOS app runs one and reports "not installed").
+    # Run SSH commands through bash, keep nushell for interactive logins.
+    extraConfig = ''
+      Match User diego
+        ForceCommand ${pkgs.writeShellScript "ssh-force-command" ''
+          if [ -n "$SSH_ORIGINAL_COMMAND" ]; then
+            exec ${pkgs.bash}/bin/bash -c "$SSH_ORIGINAL_COMMAND"
+          fi
+          exec ${pkgs.nushell}/bin/nu -l
+        ''}
+    '';
   };
 
   systemd.services."generate-ssh-keys" = {
