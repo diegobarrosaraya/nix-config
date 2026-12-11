@@ -100,10 +100,8 @@
             # Zoom runs through Xwayland (turning that off makes it very slow). Its screen
             # share goes through xdg-desktop-portal-umbriel: pick "PipeWire" in Zoom's
             # share settings. Verify app_id and titles with `umbriel windows --json`.
-            {
-              match.app_id = "^zoom$";
-              default_workspace = "ZOOM";
-            }
+            # No default_workspace: ZOOM is only workspace 1 on each output, and sending popups there
+            # left the annotate toolbar floating over Zen while the meeting sat on workspace 2.
             # Zoom reuses windows and retitles them after they open, and placement keys apply once.
             # A blanket float with a tile exception for the main titles therefore tiled the
             # notification. Float only known popup titles instead; main windows tile by default.
@@ -112,7 +110,7 @@
             # Sway re-runs for_window on every title change; Umbriel does not, so no float-all-then-tile.
             {
               match.app_id = "^zoom$";
-              match.title = "^(zoom|Choose ONE of the audio conference options|zoom_linux_float_message_reminder|zoom_linux_float_video_window|as_toolbar|ZPToolBarParentWin|Settings|Zoom|Chat|Participants|Reactions|menu window)$";
+              match.title = "^(zoom|Choose ONE of the audio conference options|annotate_toolbar|zoom_linux_float_message_reminder|zoom_linux_float_video_window|as_toolbar|ZPToolBarParentWin|Settings|Zoom|Chat|Participants|Reactions|menu window)$";
               default_floating = true;
             }
           ];
@@ -192,7 +190,7 @@
           };
           # Same command as Sway's Mod+A, but focus the existing "agents" window when there is one.
           keybinds."Mod+A" = {
-            action = "spawn umbriel-launch-or-focus zellij-agents alacritty --class zellij-agents -e zellij attach --create agents";
+            action = "spawn umbriel-launch-or-focus herdr-agents alacritty --class herdr-agents -e herdr";
             repeat = false;
           };
           # Replaces window-center on Mod+C.
@@ -236,6 +234,10 @@
             action = "spawn noctalia msg panel-toggle launcher";
             repeat = false;
           };
+          keybinds."Mod+E" = {
+            action = "spawn luciole";
+            repeat = false;
+          };
         };
       };
 
@@ -271,6 +273,8 @@
               "avivbintangaringga/nix-monitor"
               "rylos/syncthing"
               "noctalia/wallhaven"
+              "rylos/tailnet"
+              "tordex/processes"
             ];
             # An explicit list replaces the default git sources. Path sources are never updated by Noctalia.
             source = [
@@ -292,12 +296,12 @@
           plugin_settings = {
             "felipeartur/ai-usagebar" = {
               panel_placement = "floating";
-              panel_position = "center";
+              panel_position = "auto";
               show_priorities = true;
             };
             "levi/warp" = {
               panel_placement = "floating";
-              panel_position = "center";
+              panel_position = "auto";
             };
             "noctalia/notes" = {
               notes_dir = "${config.home.homeDirectory}/Notes/quick";
@@ -305,59 +309,49 @@
             };
             "noctalia/umbriel-companion" = {
               panel_placement = "floating";
-              panel_position = "center";
+              panel_position = "auto";
             };
+            "noctalia/wallhaven".browser_placement = "floating";
+            "prponkshe/umbriel-displays" = {
+              advanced_position = "auto";
+              panel_placement = "floating";
+            };
+            "rylos/tailnet".panel_placement = "floating";
           };
 
+          audio.colorize_icons = true;
+          calendar.enabled = true;
+
           bar = {
-            order = [ "top" ];
-            top = {
+            order = [ "main" ];
+            main = {
               enabled = true;
               position = "right";
               thickness = 50;
               scale = 1.5;
-              margin_edge = 8;
-              margin_ends = 8;
-              widget_spacing = 16;
+              margin_ends = 0;
+              widget_spacing = 15;
               start = [
-                "workspaces"
-                "group:g2"
-              ];
-              center = [ ];
-              end = [
-                "bar"
-                "bar_2"
+                "launcher"
+                "bar_5"
                 "group:g1"
-                "volume"
-                "network"
+              ];
+              center = [ "workspaces" ];
+              end = [
+                "bar_6"
+                "bar_7"
+                "bar_4"
+                "warp_2"
+                "output_volume"
                 "bluetooth"
+                "network"
                 "battery"
                 "clock"
+                "session"
               ];
-              monitor."eDP-1".position = "left";
               capsule_group = [
                 {
                   id = "g1";
-                  accordion = true;
-                  accordion_direction = "end";
-                  border_width = 1.0;
-                  enabled = true;
-                  fill = "surface_container";
-                  opacity = 1.0;
-                  padding = 6.0;
-                  members = [
-                    "notifications"
-                    "session"
-                    "tray"
-                    "warp"
-                    "recorder"
-                    "clipboard"
-                    "brightness"
-                    "notes"
-                  ];
-                }
-                {
-                  id = "g2";
                   accordion = false;
                   accordion_direction = "end";
                   border_width = 1.0;
@@ -375,31 +369,38 @@
           };
 
           widget = {
-            bar.type = "noctalia/umbriel-companion:bar";
-            bar_2.type = "felipeartur/ai-usagebar:bar";
-            warp.type = "levi/warp:warp";
-            notes.type = "noctalia/notes:notes";
-            recorder.type = "noctalia/screen_recorder:recorder";
-            battery.show_label = false;
+            bar_4 = {
+              type = "felipeartur/ai-usagebar:bar";
+              show_value = false;
+              visualization = "none";
+            };
+            bar_5.type = "noctalia/umbriel-companion:bar";
+            bar_6 = {
+              type = "rylos/tailnet:bar";
+              show_count = false;
+            };
+            bar_7.type = "prponkshe/umbriel-displays:bar";
+            warp_2.type = "levi/warp:warp";
+            battery = {
+              display_mode = "graphic";
+              scale = 0.6;
+              show_label = false;
+            };
             bluetooth = {
               glyph_position = "after";
-              show_label = true;
+              show_label = false;
             };
-            brightness.show_label = false;
+            clock.vertical_format = "{:%H\\n%M}";
+            launcher = {
+              custom_image = "${config.home.homeDirectory}/Pictures/Icons/nixos.svg";
+              scale = 1.25;
+            };
             network.show_label = false;
-            volume.show_label = false;
-            taskbar = {
-              item_spacing = 16;
-              pinned = [
-                "helium"
-                "zen"
-              ];
-              prefer_symbolic_icons = true;
-            };
+            output_volume.show_label = false;
             workspaces = {
               capsule_fill = "on_tertiary";
-              pill_scale = 0.7;
-              show_labels = false;
+              hide_when_empty = true;
+              pill_scale = 0.65;
             };
           };
 
@@ -434,6 +435,31 @@
             top_left.action = "window_switcher";
           };
 
+          idle = {
+            behavior_order = [
+              "lock"
+              "screen-off"
+              "lock-and-suspend"
+            ];
+            behavior = {
+              lock = {
+                action = "lock";
+                enabled = true;
+                timeout = 300.0;
+              };
+              screen-off = {
+                action = "screen_off";
+                enabled = true;
+                timeout = 660.0;
+              };
+              lock-and-suspend = {
+                action = "lock_and_suspend";
+                enabled = false;
+                timeout = 900.0;
+              };
+            };
+          };
+
           osd = {
             background_opacity = 1.0;
             position = "center";
@@ -444,6 +470,10 @@
             app_icon_color = "on_error_container";
             avatar_path = "${config.home.homeDirectory}/Pictures/Photos/me.jpeg";
             font_family = "Jost*";
+            panel_anchor_bar = "main";
+            polkit_agent = true;
+            polkit_colorize_icons = true;
+            screen_time_enabled = true;
             umbriel_audio_provider_enabled = true;
             umbriel_overview_type_to_launch_enabled = true;
             greeter_sync.auto_sync = true;
@@ -462,22 +492,27 @@
             };
             panel = {
               control_center_placement = "floating";
-              control_center_position = "center";
+              control_center_position = "auto";
+              open_near_click_control_center = true;
+              open_near_click_session = true;
+              polkit_placement = "attached";
+              polkit_position = "auto";
               session_placement = "floating";
-              session_position = "center";
+              session_position = "auto";
               wallpaper_placement = "floating";
             };
             screen_corners.enabled = true;
             screenshot.annotate = true;
-            session.grid = true;
+            session.grid_columns = 2;
           };
 
           theme = {
             mode = "dark";
-            source = "community";
+            source = "wallpaper";
             builtin = "Ayu";
+            community_palette = "Rosey AMOLED";
             custom_palette = "grok";
-            wallpaper_scheme = "m3-monochrome";
+            wallpaper_scheme = "m3-tonal-spot";
             templates.builtin_ids = [
               "alacritty"
               "gtk3"

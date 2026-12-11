@@ -1,58 +1,30 @@
 [desktop_widgets]
-enabled = false
+enabled = true
 schema_version = 2
-widget_order = ["desktop-widget-0000000000000001", "desktop-widget-0000000000000002", "desktop-widget-0000000000000004"]
+widget_order = []
 
 [desktop_widgets.grid]
 cell_size = 8
 major_interval = 4
 visible = true
 
-[desktop_widgets.widget.desktop-widget-0000000000000001]
-box_height = 328
-box_width = 256
-cx = 528
-cy = 192
-output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
-type = "sysmon"
-
-[desktop_widgets.widget.desktop-widget-0000000000000001.settings]
-stat = "cpu_usage"
-stat2 = "cpu_temp"
-
-[desktop_widgets.widget.desktop-widget-0000000000000002]
-box_height = 136
-box_width = 320
-cx = 208
-cy = 100
-output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
-type = "media_player"
-
-[desktop_widgets.widget.desktop-widget-0000000000000004]
-box_height = 168
-box_width = 320
-cx = 208
-cy = 272
-output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
-type = "audio_visualizer"
-
-[desktop_widgets.widget.desktop-widget-0000000000000004.settings]
-bands = 32
-show_when_idle = true
+[desktop_widgets.widget]
 
 [lockscreen_widgets]
 enabled = true
 schema_version = 2
-widget_order = ["lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "lockscreen-widget-0000000000000002", "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000004", "lockscreen-widget-0000000000000005", "lockscreen-widget-0000000000000006", "lockscreen-widget-0000000000000007", "lockscreen-widget-0000000000000009"]
+widget_order = [
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@DP-1",
+    "lockscreen-widget-0000000000000002",
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-widget-0000000000000004",
+    "lockscreen-widget-0000000000000005",
+    "lockscreen-widget-0000000000000006",
+    "lockscreen-widget-0000000000000007",
+    "lockscreen-widget-0000000000000009",
+    "lockscreen-login-box@DP-2",
+]
 
 [lockscreen_widgets.grid]
 cell_size = 16
@@ -60,23 +32,52 @@ major_interval = 4
 visible = true
 
 [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
-box_height = 196
-box_width = 810
-cx = 1280
-cy = 1258
+box_height = 196.0
+box_width = 810.0
+cx = 1280.0
+cy = 1258.0
 output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = 0.0
 type = "login_box"
 
 [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
 background_color = "surface_container"
 background_opacity = 0.88
-background_radius = 12
+background_radius = 12.0
 center_password_text = false
-input_opacity = 1
-input_radius = 6
+input_opacity = 1.0
+input_radius = 6.0
+layout = "regular"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = true
+show_media_controls = true
+show_password_reveal = true
+show_session_buttons = true
+show_unlock_hint = true
+show_weather = true
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
+box_height = 196.0
+box_width = 810.0
+cx = 1280.0
+cy = 1258.0
+output = "DP-2"
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = 0.0
+type = "login_box"
+
+[lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+center_password_text = false
+input_opacity = 1.0
+input_radius = 6.0
 layout = "regular"
 show_caps_lock = true
 show_keyboard_layout = true
@@ -89,23 +90,23 @@ show_unlock_hint = true
 show_weather = true
 
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
-box_height = 196
-box_width = 810
+box_height = 196.0
+box_width = 810.0
 cx = 1120.75
-cy = 1126.9024658203125
+cy = 1126.9025
 output = "eDP-1"
-placement_height = 1400
-placement_width = 2240
-rotation = 0
+placement_height = 1400.0
+placement_width = 2240.0
+rotation = 0.0
 type = "login_box"
 
 [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
 background_color = "surface_container"
 background_opacity = 0.88
-background_radius = 12
+background_radius = 12.0
 center_password_text = false
-input_opacity = 1
-input_radius = 6
+input_opacity = 1.0
+input_radius = 6.0
 layout = "regular"
 show_caps_lock = true
 show_keyboard_layout = true
@@ -118,14 +119,14 @@ show_unlock_hint = true
 show_weather = true
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
-box_height = 256
-box_width = 512
-cx = 1280
-cy = 480
+box_height = 256.0
+box_width = 512.0
+cx = 1280.0
+cy = 480.0
 output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = 0.0
 type = "clock"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
@@ -135,14 +136,14 @@ clock_style = "digital"
 font_family = ""
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
-box_height = 128
-box_width = 368
-cx = 1060.515625
-cy = 1034.203125
+box_height = 128.0
+box_width = 368.0
+cx = 1060.5156
+cy = 1034.2031
 output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = -0.0
 type = "media_player"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000002.settings]
@@ -150,14 +151,14 @@ album_art_background = true
 audio_visualizer = true
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000004]
-box_height = 128
-box_width = 208
-cx = 1368
-cy = 1033.203125
+box_height = 128.0
+box_width = 208.0
+cx = 1368.0
+cy = 1033.2031
 output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = 0.0
 type = "sysmon"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000004.settings]
@@ -166,14 +167,14 @@ stat = "cpu_usage"
 stat2 = "ram_pct"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000005]
-box_height = 0
-box_width = 0
-cx = 1584
-cy = 1033.703125
+box_height = 0.0
+box_width = 0.0
+cx = 1584.0
+cy = 1033.7031
 output = "DP-1"
-placement_height = 1440
-placement_width = 2560
-rotation = 0
+placement_height = 1440.0
+placement_width = 2560.0
+rotation = 0.0
 type = "sysmon"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000005.settings]
@@ -182,28 +183,28 @@ stat = "net_rx"
 stat2 = "net_tx"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000006]
-box_height = 336
-box_width = 512
-cx = 1120
-cy = 452
+box_height = 336.0
+box_width = 512.0
+cx = 1120.0
+cy = 452.0
 output = "eDP-1"
-placement_height = 1400
-placement_width = 2240
-rotation = 0
+placement_height = 1400.0
+placement_width = 2240.0
+rotation = 0.0
 type = "clock"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000006.settings]
 background = false
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000007]
-box_height = 160
-box_width = 400
+box_height = 160.0
+box_width = 400.0
 cx = 916.8125
-cy = 884.6953125
+cy = 884.6953
 output = "eDP-1"
-placement_height = 1400
-placement_width = 2240
-rotation = 0
+placement_height = 1400.0
+placement_width = 2240.0
+rotation = 0.0
 type = "media_player"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000007.settings]
@@ -213,14 +214,14 @@ background = true
 layout = "horizontal"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000009]
-box_height = 160
-box_width = 384
-cx = 1328
-cy = 884.6953125
+box_height = 160.0
+box_width = 384.0
+cx = 1328.0
+cy = 884.6953
 output = "eDP-1"
-placement_height = 1400
-placement_width = 2240
-rotation = 0
+placement_height = 1400.0
+placement_width = 2240.0
+rotation = -0.0
 type = "weather"
 
 [lockscreen_widgets.widget.lockscreen-widget-0000000000000009.settings]
