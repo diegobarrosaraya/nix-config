@@ -279,6 +279,18 @@ in
             proxy_set_header X-Forwarded-Host $host;
           '';
         };
+        # Phone webhook routes (hermes-agent.nix), same networks as the dashboard;
+        # the route token is the login. The adapter serves /webhooks/<route> itself.
+        locations."/webhooks/" = {
+          proxyPass = "http://127.0.0.1:8644";
+          extraConfig = ''
+            allow 192.168.0.0/16;
+            allow 10.0.0.0/8;
+            allow 100.64.0.0/10;
+            allow 127.0.0.1;
+            deny all;
+          '';
+        };
       };
 
       "notes.minerales.network" = withSSL "notes" {
