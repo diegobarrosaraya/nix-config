@@ -546,4 +546,39 @@ in
     assert hasSkill || throw "hermes: no skills.external_dirs entry holds reel-to-note/SKILL.md";
     assert hasTool || throw "hermes: reel-transcribe is not in extraPackages";
     pkgs.runCommand "hermes-reel-skill" { } "touch $out";
+
+  # The phone routes pick actions by filter, the script handles them by name: a name in one list
+  # and not the other is silently ignored on the phone. Quick actions must write and confirm
+  # without an LLM, agent actions must return a prompt, and bad input must be refused.
+  flake.checks.x86_64-linux.hermes-phone =
+    let
+      routes = hermes.settings.platforms.webhook.extra.routes;
+      actionsOf = r: (lib.head routes.${r}.filters)."in";
+    in
+    pkgs.runCommand "hermes-phone"
+      {
+        script = hermes.hermesHomeFiles."scripts/phone.py";
+        quick = lib.concatStringsSep " " (actionsOf "phone-quick");
+        agent = lib.concatStringsSep " " (actionsOf "phone");
+      }
+      ''
+        export HERMES_PHONE_DIR=$TMPDIR/vault
+        run() { echo "$1" | ${pkgs.python3}/bin/python3 -I $script; }
+        body='"url": "https://example.com/a", "text": "line one\n---\nline two", "title": "A [b]"'
+        for a in $quick; do
+          run "{\"action\": \"$a\", $body}" | grep -q '"confirmation"' || { echo "FAIL: $a gave no confirmation"; exit 1; }
+        done
+        for a in $agent; do
+          run "{\"action\": \"$a\", $body}" | grep -q '"prompt"' || { echo "FAIL: $a gave no prompt"; exit 1; }
+        done
+        grep -q '^- \[ \] \[A (b)\](<https://example.com/a>) ' $HERMES_PHONE_DIR/"Reading List.md" || { echo "FAIL: reading list line"; exit 1; }
+        grep -q '^  ---$' $HERMES_PHONE_DIR/Inbox/"Voice Memos.md" || { echo "FAIL: memo continuation not indented"; exit 1; }
+        # memo and memo-smart both save the memo.
+        [ "$(grep -c '^- ' $HERMES_PHONE_DIR/Inbox/"Voice Memos.md")" = 2 ] || { echo "FAIL: memo count"; exit 1; }
+        for bad in '{"action": "rm"}' '[]' 'nope' '{"action": "reel", "url": "file:///etc/passwd"}' \
+                   '{"action": "reel", "url": "https://a b"}' '{"action": "memo", "text": "  "}'; do
+          if run "$bad" >/dev/null 2>&1; then echo "FAIL: accepted $bad"; exit 1; fi
+        done
+        touch $out
+      '';
 }

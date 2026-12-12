@@ -11,6 +11,13 @@ let
   vault = "/srv/media/Obsidian/obsidiana";
   # Hermes may write only here. The rest of the vault is read-only for it.
   scratch = "${vault}/Hermes";
+  # Actions of the phone webhook routes (iOS Shortcuts), by route. quick: the script
+  # writes to Hermes/ and Telegram gets a confirmation, no LLM. agent: an agent run.
+  # Each name must have a handler in pkgs/hermes-phone/phone.py (checks.hermes-phone).
+  phoneActions = {
+    quick = [ "read-later" "memo" ];
+    agent = [ "memo-smart" "reel" "summarize" "ask" ];
+  };
 
   # One ACP wrapper per Claude account that has a token. Hermes picks the
   # account by name: delegate_task with acp_command set to the wrapper's path.
@@ -242,6 +249,38 @@ in
             ## Not installed
             - Codex CLI, OpenCode, Antigravity. Every model on this host is a paid Anthropic model.
           '';
+      };
+    }
+    # Phone webhook (cobalto only). The shortcut POSTs {"action", "url", "text", "title"}
+    # to http://cobalto:8644/webhooks/<route> over the tailnet, with the WEBHOOK_SECRET
+    # from hermes.env in an X-Gitlab-Token header (a plain token: Shortcuts cannot sign
+    # an HMAC). Port 8644 is not in allowedTCPPorts, so only tailscale0 reaches it.
+    {
+      config = lib.mkIf (!laptop) {
+        services.hermes-agent.hermesHomeFiles."scripts/phone.py" =
+          pkgs.replaceVars ../../../../pkgs/hermes-phone/phone.py { inherit scratch; };
+        services.hermes-agent.settings.platforms.webhook = {
+          enabled = true;
+          extra.routes = {
+            phone-quick = {
+              script = "phone.py";
+              filters = [ { field = "action"; "in" = phoneActions.quick; } ];
+              prompt = "{confirmation}";
+              deliver = "telegram";
+              deliver_only = true;
+            };
+            phone = {
+              script = "phone.py";
+              filters = [ { field = "action"; "in" = phoneActions.agent; } ];
+              prompt = "{prompt}";
+              # The default webhook toolset has no terminal or notes. The sender is Diego's
+              # own phone with the token, so this route gets the tools Telegram chat uses.
+              toolsets = [ "terminal" "file" "web" "skills" "vision" "mcp-notes" ];
+              deliver = "telegram";
+              mirror_to_session = true;
+            };
+          };
+        };
       };
     }
     {

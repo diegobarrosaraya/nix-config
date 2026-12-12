@@ -211,6 +211,8 @@ with lib;
     secrets."telegram-user-id" = { };
     secrets."telegram-bot-token" = { };
     secrets."hermes-github-token" = { };
+    # Token the iOS Shortcuts send to the phone webhook routes (hermes-agent.nix).
+    secrets."hermes-webhook-secret" = { };
     # Personal Claude setup token (`claude setup-token`). diego runs the
     # launcher, the hermes group runs the ACP wrapper.
     secrets."claude-token-personal" = {
@@ -230,6 +232,9 @@ with lib;
         TELEGRAM_BOT_TOKEN=${config.sops.placeholder."telegram-bot-token"}
         TELEGRAM_ALLOWED_USERS=${config.sops.placeholder."telegram-user-id"}
         GH_TOKEN=${config.sops.placeholder."hermes-github-token"}
+        WEBHOOK_SECRET=${config.sops.placeholder."hermes-webhook-secret"}
+        # Webhook deliveries with no chat_id go to the home channel: Diego's Telegram DM.
+        TELEGRAM_HOME_CHANNEL=${config.sops.placeholder."telegram-user-id"}
       '';
       owner = "root";
       group = "root";
