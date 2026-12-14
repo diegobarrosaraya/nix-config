@@ -42,7 +42,7 @@ in
       description = "Diego Barros";
 
       hashedPasswordFile = "/run/secrets-for-users/diego-password";
-      openssh.authorizedKeys.keys = (import ../../../_ssh-keys.nix).authorized;
+      openssh.authorizedKeys.keys = (import ../../../_ssh-keys.nix).user;
     };
   };
 };

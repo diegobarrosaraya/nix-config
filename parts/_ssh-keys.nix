@@ -14,6 +14,12 @@ rec {
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBM2hEBu4cWTnBMbGdu2bG+sAZu5kBMtc75NFhShmX21"
   ];
 
+  # Apps on phones (the Herdr iOS app on grafito). They log in as diego only, never root.
+  mobile = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFddDgMcMm15GC2gXxwZWe35tpJ6isgMJBOZxh5afDQX grafito-herdr@minerales.network"
+  ];
+
   authorized = infra;
+  user = infra ++ mobile;
   initrd = infra ++ transitional;
 }

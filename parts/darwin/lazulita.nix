@@ -25,7 +25,7 @@
     home = "/Users/diego";
     shell = pkgs.zsh;
     # cobalto's agents reach this Mac over hc (ios-build-on-mac skill).
-    openssh.authorizedKeys.keys = (import ../_ssh-keys.nix).authorized;
+    openssh.authorizedKeys.keys = (import ../_ssh-keys.nix).user;
   };
   programs.zsh.enable = true;
 
