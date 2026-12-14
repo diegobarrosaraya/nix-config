@@ -8,6 +8,8 @@ let
   client = {
     custom-rendezvous-server = "rustdesk.minerales.network";
     relay-server = "rustdesk.minerales.network";
+    # Public key of cobalto's hbbs (/var/lib/rustdesk/id_ed25519.pub). Without it clients report "Key mismatch".
+    key = "LvWytT3kVs2bqiXHL0CP4Jsdwt3JgsmGfgXYBrgMC28=";
   };
   # lazulita is the only Mac and the only machine being controlled.
   host = {
