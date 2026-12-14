@@ -31,6 +31,7 @@
 
   # GUI apps that nixpkgs does not ship well for macOS stay in Homebrew, declared here.
   # "uninstall" removes anything not listed; it does not wipe app data like "zap" would.
+  # No Alfred: Spotlight (Cmd-Space) is the launcher.
   # Not managed here: Tailscale (SSH to this Mac runs over it), Logi Options,
   # Prisma Access Browser and iloader, which came from vendor installers.
   homebrew = {
@@ -38,7 +39,6 @@
     onActivation.cleanup = "uninstall";
     brews = [ "displayplacer" ]; # not in nixpkgs
     casks = [
-      "alfred"
       "battery"
       "bitwarden"
       "claude"
