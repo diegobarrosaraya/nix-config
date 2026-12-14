@@ -391,6 +391,19 @@ in
         c -m "chore: bump x" -- flake.lock || { echo "FAIL guard: path commit refused"; exit 1; }
         [ "$(git diff --cached --name-only)" = other.nix ] || { echo "FAIL guard: other.nix not left staged"; exit 1; }
         c -m "feat: other" || { echo "FAIL guard: normal commit refused"; exit 1; }
+
+        # public-push-guard: a pushed term is refused, the LLM provider name is not, a new branch
+        # is scanned, a delete is not. The term is read from the private list, never written here.
+        term=$(head -1 ${pkgs.writeText "public-deny-terms" (lib.concatLines inputs.private-config.publicDenyTerms)})
+        [ -n "$term" ] || { echo "FAIL push-guard: empty term list"; exit 1; }
+        git init -q --bare ../target.git && git remote add target ../target.git
+        git push -q target HEAD:main || { echo "FAIL push-guard: clean push refused"; exit 1; }
+        echo "nvidia/nemotron-3-ultra" > ok.txt && git add ok.txt && c -m ok
+        git push -q target HEAD:main || { echo "FAIL push-guard: provider name refused"; exit 1; }
+        echo "see $term here" > bad.txt && git add bad.txt && c -m bad
+        if git push -q target HEAD:main 2>/dev/null; then echo "FAIL push-guard: term pushed"; exit 1; fi
+        if git push -q target HEAD:newbranch 2>/dev/null; then echo "FAIL push-guard: new branch with term pushed"; exit 1; fi
+        git push -q --no-verify target HEAD:old && git push -q target :old || { echo "FAIL push-guard: delete refused"; exit 1; }
         touch "$out"
       '';
 
