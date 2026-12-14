@@ -1,15 +1,39 @@
 { config, ... }@top:
 {
   flake.modules.homeManager.lazulita =
-{ pkgs, ... }:
+{
+  lib,
+  pkgs,
+  privateConfig ? { },
+  ...
+}:
 {
   imports = with top.config.flake.modules.homeManager; [
-    colors
+    common
     global
     cli
+    ai
   ];
 
   home.homeDirectory = "/Users/diego";
+
+  # No sops here: every Claude profile logs in once with /login instead of a token file.
+  programs.claude-code-config.profiles =
+    lib.mapAttrs (_: _: { tokenFile = lib.mkForce null; }) (privateConfig.workClaudeProfiles or { })
+    // {
+      personal.tokenFile = lib.mkForce null;
+      sr.tokenFile = lib.mkForce null;
+    };
+
+  # CLI theming only (superfile, helix), as on cobalto.
+  stylix = {
+    enable = true;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/material-darker.yaml";
+    autoEnable = false;
+    targets.helix.enable = true;
+    # Its overlays set nixpkgs options, which useGlobalPkgs forbids.
+    overlays.enable = false;
+  };
 
   # The CLI tools that were Homebrew formulae, plus iOS tooling.
   home.packages = with pkgs; [

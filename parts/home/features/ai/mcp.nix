@@ -10,6 +10,10 @@
   privateConfig ? { },
   ...
 }:
+let
+  # nixpkgs has no Chromium for macOS; there Playwright uses its own browser.
+  chromium = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${pkgs.chromium}/bin/chromium";
+in
 {
   # The vault `zn mcp` serves. A host without the desktop app has no "vault
   # the app has open" to fall back on, so it is always set explicitly.
@@ -52,7 +56,7 @@
     playwright = {
       enable = true;
       browser = "chromium";
-      browserPath = "${pkgs.chromium}/bin/chromium";
+      browserPath = if chromium == "" then null else chromium;
       userDataDir = "${config.home.homeDirectory}/.config/playwright-chromium-profile";
     };
 
@@ -64,7 +68,9 @@
       command = "${pkgs.playwright-mcp}/bin/playwright-mcp";
       args = [
         "--browser" "chromium"
-        "--executable-path" "${pkgs.chromium}/bin/chromium"
+      ]
+      ++ lib.optionals (chromium != "") [ "--executable-path" chromium ]
+      ++ [
         "--isolated"
         "--viewport-size" "1920x1080"
         # Loads window.__ann (boxes, arrows, blur) for the screenshot-annotate skill.

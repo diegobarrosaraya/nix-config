@@ -13,12 +13,19 @@ let
   version = "1.5.0";
   sources = {
     x86_64-linux = {
+      os = "linux";
       arch = "x64";
       hash = "sha256-4+LI33PMj5TGow9kCsxmjn4KIB5a11zkuRUJhf4Rc74=";
     };
     aarch64-linux = {
+      os = "linux";
       arch = "arm64";
       hash = "sha256-WIBg5cuuVrZY6a7s6gy1Opm91u3t+wiNM2kcSU0Emho=";
+    };
+    aarch64-darwin = {
+      os = "darwin";
+      arch = "arm64";
+      hash = "sha256-LwimiyobS/m4JXJ8qxvNQmyzJJrR/NNop9w5fsFvG60=";
     };
   };
   src = sources.${stdenv.hostPlatform.system};
@@ -28,15 +35,15 @@ stdenv.mkDerivation {
   inherit version;
 
   src = fetchurl {
-    url = "https://teamwork-graph.atlassian.com/cli/twg-linux-${src.arch}-v${version}";
+    url = "https://teamwork-graph.atlassian.com/cli/twg-${src.os}-${src.arch}-v${version}";
     inherit (src) hash;
   };
 
   dontUnpack = true;
   # Bun single-file executable: stripping drops the embedded JS payload.
   dontStrip = true;
-  nativeBuildInputs = [ autoPatchelfHook installShellFiles ];
-  buildInputs = [ stdenv.cc.cc.lib ];
+  nativeBuildInputs = [ installShellFiles ] ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
   installPhase = ''
     install -Dm755 $src $out/bin/twg
@@ -47,7 +54,7 @@ stdenv.mkDerivation {
   # never writes ~/.claude itself.
   dontAutoPatchelf = true;
   postFixup = ''
-    autoPatchelf $out
+    ${lib.optionalString stdenv.hostPlatform.isLinux "autoPatchelf $out"}
     export HOME=$TMPDIR
     installShellCompletion --cmd twg \
       --bash <($out/bin/twg completion script bash) \

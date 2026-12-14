@@ -24,6 +24,8 @@
   users.users.diego = {
     home = "/Users/diego";
     shell = pkgs.zsh;
+    # cobalto's agents reach this Mac over hc (ios-build-on-mac skill).
+    openssh.authorizedKeys.keys = (import ../_ssh-keys.nix).authorized;
   };
   programs.zsh.enable = true;
 
@@ -59,6 +61,7 @@
     backupFileExtension = "before-nix";
     extraSpecialArgs = {
       inherit inputs customPkgs;
+      privateConfig = inputs.private-config;
       isNixOnDroid = false;
     };
     users.diego = top.config.flake.modules.homeManager.lazulita;

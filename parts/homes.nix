@@ -41,6 +41,9 @@ let
     };
 in
 {
+  # The same set for homes built inside another system (lazulita's nix-darwin).
+  flake.modules.homeManager.common.imports = commonModules;
+
   flake.homeConfigurations = {
     "diego@cobalto" = mkHome {
       entrypoint = config.flake.modules.homeManager.cobalto;

@@ -18,6 +18,9 @@
   home.packages = [
     pkgs.pi-coding-agent pkgs.mermaid-cli pkgs.grok-build pkgs.acli
     customPkgs.twg-cli # Atlassian Teamwork Graph CLI; `twg login` once per machine
+  ]
+  # Only the Noctalia bar on Linux reads it; on the Mac it is a long Rust build for nothing.
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
     # nixpkgs now sets LIBSQLITE3_SYS_USE_PKG_CONFIG=1 for every Rust build, so the
     # crate needs a system sqlite (upstream's package expects the bundled one).
     (inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {

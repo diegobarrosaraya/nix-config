@@ -54,7 +54,7 @@ in
         HostName = "100.69.115.53";
         IdentityFile = keys.diego;
       };
-      "rubi *.mineral.network" = {
+      "rubi lazulita *.mineral.network" = {
         IdentityFile = keys.diego;
       };
 
