@@ -19,6 +19,9 @@
 
   home.homeDirectory = "/Users/diego";
 
+  # The vault arrives here through the Syncthing app (folder media-obsidian), not ~/Notes.
+  custom.notesVault = "/Users/diego/obsidiana";
+
   # No sops here: every Claude profile logs in once with /login instead of a token file.
   # Work profiles also get the notes vault, as on cobalto and rubi.
   programs.claude-code-config.profiles =
@@ -54,6 +57,14 @@
 
     xcodes # installs and switches Xcode versions
     xcbeautify
+    xcodegen # project.yml -> .xcodeproj
+
+    # Was ~/bin/deploy.sh. xcodebuild, xcrun and security come from macOS, not nix.
+    (writeShellApplication {
+      name = "deploy-iphone";
+      runtimeInputs = [ xcbeautify xcodegen ];
+      text = builtins.readFile ./deploy-iphone.sh;
+    })
   ];
 };
 }

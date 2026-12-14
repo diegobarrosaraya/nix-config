@@ -14,11 +14,11 @@
   };
 
   # Builds on the Mac (Linux cannot build aarch64-darwin). Root SSH is off on
-  # macOS, so it logs in as diego and asks for the sudo password.
+  # macOS, so it logs in as diego; sudo for diego needs no password there
+  # (parts/darwin/lazulita.nix).
   flake.deploy.nodes.lazulita = {
     hostname = "lazulita";
     remoteBuild = true;
-    interactiveSudo = true;
     magicRollback = false;
     autoRollback = false;
     profiles.system = {

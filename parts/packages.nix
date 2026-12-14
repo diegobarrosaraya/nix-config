@@ -17,7 +17,11 @@
       # that build is in the binary cache.
       zennotes-cli = pkgs.writeShellScriptBin "zn" ''
         export ELECTRON_RUN_AS_NODE=1
-        exec ${pkgs.electron_44}/libexec/electron/electron \
+        exec ${
+          if pkgs.stdenv.hostPlatform.isDarwin
+          then "${pkgs.electron_44}/Applications/Electron.app/Contents/MacOS/Electron"
+          else "${pkgs.electron_44}/libexec/electron/electron"
+        } \
           ${pkgs.zennotes-desktop}/lib/node_modules/zennotes-monorepo/apps/desktop/out/main/cli.js "$@"
       '';
       pretty-mermaid-skill = pkgs.callPackage ../pkgs/pretty-mermaid-skill { src = inputs.pretty-mermaid-skills; };
