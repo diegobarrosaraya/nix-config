@@ -50,6 +50,9 @@
         "jade" = {
           id = "TB4RVRK-FGAN262-IFIOVLA-HDQQCHS-OXVFYXC-TJNLGYC-TXEOISC-QIRK7A2";
         };
+        "lazulita" = {
+          id = "NGK2BB7-3PJWHEG-3EFD5GX-WAG2NVQ-F2W4J6S-JYPTCIY-MT4O47B-GSEKCAF";
+        };
 
       };
 
@@ -76,6 +79,7 @@
           devices = [
             "grafito"
             "jade"
+            "lazulita" # notes MCP on the Mac reads ~/obsidiana
             "rubi"
           ];
         };
