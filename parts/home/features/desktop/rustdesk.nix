@@ -4,10 +4,10 @@
 { config, lib, pkgs, ... }:
 let
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
-  # Every client uses cobalto, reached over Tailscale, and never rustdesk.com.
+  # Every client uses cobalto (Pi-hole resolves *.minerales.network to its tailnet IP), never rustdesk.com.
   client = {
-    custom-rendezvous-server = "cobalto";
-    relay-server = "cobalto";
+    custom-rendezvous-server = "rustdesk.minerales.network";
+    relay-server = "rustdesk.minerales.network";
   };
   # lazulita is the only Mac and the only machine being controlled.
   host = {

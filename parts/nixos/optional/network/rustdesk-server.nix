@@ -17,7 +17,7 @@ in
   services.rustdesk-server = {
     enable = true;
     openFirewall = false;
-    signal.relayHosts = [ "cobalto" ];
+    signal.relayHosts = [ "rustdesk.minerales.network" ];
   };
 
   systemd.services.rustdesk-signal.serviceConfig = staticUser;
