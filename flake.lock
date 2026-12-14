@@ -1317,11 +1317,11 @@
         "x-context-mcp": "x-context-mcp"
       },
       "locked": {
-        "lastModified": 1796907691,
-        "narHash": "sha256-+KZimgpDJ6UNf+wKCUqaRv+t1T3jE8v4SiTHWfNwNdk=",
+        "lastModified": 1797257169,
+        "narHash": "sha256-v2iONHN3o5FuSGYoToxmDVqKCbg1vmmrBQRCrCkUxeM=",
         "ref": "refs/heads/master",
-        "rev": "1f863b567e012ceb0b6df9bfcda902c7f7d66953",
-        "revCount": 169,
+        "rev": "2ca959ca52759e1b3b033939817f0cf8aa2f90a9",
+        "revCount": 171,
         "type": "git",
         "url": "ssh://git@github.com/diegobarrosaraya/nix-private-config.git"
       },
