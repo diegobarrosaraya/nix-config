@@ -94,6 +94,8 @@
   # Skills
   programs.ai-skills = {
     enable = true;
+    # Not every host keeps the vault at ~/Notes (cobalto: /srv/media/Obsidian/obsidiana).
+    vaultSkillsDir = "${config.custom.notesVault}/AI/Skills";
 
     extraSkillSources = [
       "${inputs.impeccable}/.claude/skills"

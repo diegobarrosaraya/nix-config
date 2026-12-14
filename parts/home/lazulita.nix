@@ -2,6 +2,7 @@
 {
   flake.modules.homeManager.lazulita =
 {
+  config,
   lib,
   pkgs,
   privateConfig ? { },
@@ -18,8 +19,12 @@
   home.homeDirectory = "/Users/diego";
 
   # No sops here: every Claude profile logs in once with /login instead of a token file.
+  # Work profiles also get the notes vault, as on cobalto and rubi.
   programs.claude-code-config.profiles =
-    lib.mapAttrs (_: _: { tokenFile = lib.mkForce null; }) (privateConfig.workClaudeProfiles or { })
+    lib.mapAttrs (_: _: {
+      tokenFile = lib.mkForce null;
+      mcpServers = { inherit (config.programs.mcp-config.standardFormat.mcpServers) notes; };
+    }) (privateConfig.workClaudeProfiles or { })
     // {
       personal.tokenFile = lib.mkForce null;
       sr.tokenFile = lib.mkForce null;
