@@ -394,6 +394,37 @@ in
         touch "$out"
       '';
 
+  # diego's commit identity, through rubi's real git config: personal and work repos get their own, and any
+  # other repo is refused, never the personal email or the system-wide Hermes identity.
+  flake.checks.x86_64-linux.git-identity =
+    let
+      rubi = config.flake.nixosConfigurations.rubi.config;
+    in
+    pkgs.runCommand "git-identity" { nativeBuildInputs = [ pkgs.git ]; } ''
+      export HOME=$TMPDIR
+      export GIT_CONFIG_SYSTEM=${pkgs.writeText "rubi-gitconfig" rubi.environment.etc.gitconfig.text}
+      export GIT_CONFIG_GLOBAL=${pkgs.writeText "diego-gitconfig" rubi.home-manager.users.diego.xdg.configFile."git/config".text}
+      # who DIR REMOTE: the author of an empty commit, or "refused".
+      who() {
+        git init -q "$1" && cd "$1"
+        [ -z "$2" ] || git remote add origin "$2"
+        git -c commit.gpgsign=false commit -q --allow-empty -m t 2>/dev/null \
+          && git log -1 --format='%an <%ae>' || echo refused
+        cd $TMPDIR
+      }
+      is() { [ "$1" = "$2" ] || { echo "FAIL $3: got '$1', want '$2'"; exit 1; }; }
+      me='DiegoBarrosA <git@diegobarrosaraya.com>'
+      work='Diego Barros <diego.barros@servicerocket.com>'
+      is "$(who $HOME/Projects/Personal/a "")" "$me" personal-dir
+      is "$(who b git@github.com:diegobarrosaraya/x.git)" "$me" personal-remote
+      is "$(who $HOME/Projects/ServiceRocket/c "")" "$work" work-dir
+      is "$(who d git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-remote
+      is "$(who $HOME/Projects/Personal/e git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-wins
+      is "$(who f "")" refused no-match
+      is "$(who g https://github.com/acme/x)" refused other-remote
+      touch "$out"
+    '';
+
   # Hermes on rubi must never reach a free or pooled model. Config side of the
   # rule; the runtime side is the smoke test in the design doc.
   flake.checks.x86_64-linux.hermes-rubi-paid-only =
