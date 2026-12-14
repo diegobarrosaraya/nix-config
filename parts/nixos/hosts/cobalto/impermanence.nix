@@ -34,7 +34,7 @@
       "/var/lib/miniflux"
       "/var/lib/postgresql"
       "/var/lib/private/music-assistant"
-      "/var/lib/private/rustdesk" # server key pair; clients pin its public key
+      { directory = "/var/lib/rustdesk"; user = "rustdesk"; group = "rustdesk"; mode = "0750"; } # server key pair; clients pin its public key
 
       "/var/lib/bitwarden_rs"
       "/var/lib/vaultwarden"
