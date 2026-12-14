@@ -45,6 +45,7 @@
 
     apps-homepage-native
     network-syncthing
+    network-rustdesk-server
 
     media-prowlarr
     media-sonarr
