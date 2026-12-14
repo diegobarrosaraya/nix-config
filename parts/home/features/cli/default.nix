@@ -35,8 +35,10 @@ in
       sqlite
       wget
       zip
-      cursor-cli
     ]
+
+    # nixpkgs' Darwin build runs patchelf and fails.
+    ++ lib.optionals (!isDarwin) [ cursor-cli ]
 
     ++ lib.optionals (isDesktop || isDarwin) [
       gh
@@ -46,7 +48,6 @@ in
       stow
       codex
       teleport
-      scope-tui
       antigravity-cli
 
       llm
@@ -54,7 +55,6 @@ in
     ]
 
     ++ lib.optionals (isDesktop || isDarwin) [
-      cursor-cli
       claude-code
     ]
 
@@ -62,6 +62,7 @@ in
       deploy-rs
     ]
     ++ lib.optionals isDesktop [
+      scope-tui # needs alsa-lib, Linux only
       customPkgs.device-mount
       customPkgs.device-umount
     ]
