@@ -14,6 +14,7 @@
     global
     cli
     ai
+    desktop-rustdesk
   ];
 
   home.homeDirectory = "/Users/diego";

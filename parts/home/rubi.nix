@@ -57,6 +57,7 @@
         desktop-common
         desktop-umbriel
         desktop-zennotes-theme
+        desktop-rustdesk
         ai
       ];
 
