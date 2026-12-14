@@ -414,12 +414,12 @@ in
       }
       is() { [ "$1" = "$2" ] || { echo "FAIL $3: got '$1', want '$2'"; exit 1; }; }
       me='DiegoBarrosA <git@diegobarrosaraya.com>'
-      work='Diego Barros <diego.barros@servicerocket.com>'
       is "$(who $HOME/Projects/Personal/a "")" "$me" personal-dir
       is "$(who b git@github.com:diegobarrosaraya/x.git)" "$me" personal-remote
-      is "$(who $HOME/Projects/ServiceRocket/c "")" "$work" work-dir
-      is "$(who d git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-remote
-      is "$(who $HOME/Projects/Personal/e git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-wins
+      # Work identities come from private-config, so this file names none: any Bitbucket remote is work there.
+      work=$(who d git@bitbucket.org:work-org/x.git)
+      [ "$work" != "$me" ] && [ "$work" != refused ] || { echo "FAIL work-remote: got '$work'"; exit 1; }
+      is "$(who $HOME/Projects/Personal/e git@bitbucket.org:work-org/x.git)" "$work" work-wins
       is "$(who f "")" refused no-match
       is "$(who g https://github.com/acme/x)" refused other-remote
       touch "$out"
