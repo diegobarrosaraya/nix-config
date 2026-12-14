@@ -7,8 +7,8 @@
     let
       cfg = config.services.hermes-agent;
       home = "${cfg.stateDir}/.hermes";
-      # The only account on this host. The name comes from the private repo.
-      account = "claude-token-servicerocket";
+      # The only account on this host, named by the private repo.
+      account = inputs.private-config.rubiHermesAccount;
       envContent = ''
         ANTHROPIC_TOKEN=${config.sops.placeholder.${account}}
       ''
