@@ -24,8 +24,8 @@
         };
 
     # Identity by repo, so no repo falls back to the wrong one. Personal: ~/Projects/Personal or a remote
-    # on Diego's own GitHub owners. Work identities come from private-config (workGitIdentity, imported
-    # after this module), so they are listed later and win if a repo matches both. Any other repo gets the
+    # on Diego's own GitHub owners. Work identities come from private-config (workGitIdentity) and win
+    # if a repo matches both. Any other repo gets the
     # empty identity below, and git refuses to commit with an empty name: set one in that repo with
     # `git config user.name/user.email`. checks.git-identity tests this.
     includes =
