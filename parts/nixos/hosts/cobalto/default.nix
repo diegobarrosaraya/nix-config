@@ -29,6 +29,7 @@
     system-automated-storage
     system-offsite-backup
     system-postgres-backup
+    system-ups
     cobalto-impermanence
 
     system-webtheming
