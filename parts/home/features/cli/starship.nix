@@ -8,6 +8,8 @@
     settings = {
       format = "$all$directory$character";
       add_newline = false;
+      # Default 30 ms is too short when the disk is busy (agents, builds).
+      scan_timeout = 200;
       username = {
         show_always = false;
         style_user = "fg:#ef5fff bold";

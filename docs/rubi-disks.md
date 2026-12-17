@@ -7,7 +7,7 @@ Runbook for rubi's two NVMe drives. The plan is in `docs/superpowers/plans/2026-
 | Drive | Model | State | Contents |
 |---|---|---|---|
 | nvme1n1 | Kingston SNV2S1000G, 1 TB | in use | ESP, LUKS2 `rubi-root`, btrfs (`/`, `/nix`, `/persist`, swapfile) |
-| nvme0n1 | Samsung MZAL81T0HDLB, 954 GB | unused (empty GPT) | nothing yet |
+| nvme0n1 | Samsung MZAL81T0HDLB, 954 GB | unused, no partition table | old Ubuntu install, still on disk: FAT32 ESP at 1 MiB, ext4 at 1,076 MiB, LUKS2 at 3,124 MiB (found 2026-12-17). Names `nvme0n1` and `nvme1n1` can swap between boots, so use `/dev/disk/by-id/nvme-SAMSUNG_MZAL81T0HDLB-00BLL_S7DXNF0X535251`. |
 
 ## Baseline (2026-12-17, before any move)
 
