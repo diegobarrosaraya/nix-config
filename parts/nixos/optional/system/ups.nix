@@ -20,7 +20,8 @@ in
       # by-id, so the name survives a different ttyUSB number after a reboot.
       port = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0";
       description = "Cito 800VA/480W line-interactive UPS";
-      directives = [ "protocol = megatec" ];
+      # megatec also sends the vendor and rating queries, which this UPS ignores ("Device not supported!"). It answers Q1.
+      directives = [ "protocol = q1" ];
     };
 
     # Loopback only: the password is local and the port is not exposed.
