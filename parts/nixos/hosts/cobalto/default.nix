@@ -79,6 +79,7 @@
     apps-bookorbit
 
     ai-hermes-agent
+    ai-orca-server
     ai-hermes-profiles
     ai-litellm
 
@@ -330,6 +331,9 @@
   services.matter-server.enable = true;
 
   boot.extraModprobeConfig = "options vfio-pci ids=10ec:818b";
+
+  # Personal-account Orca that rubi drives as a Remote Orca Server.
+  services.orca-server.enable = true;
 
   services.zennotes = {
     enable = true;

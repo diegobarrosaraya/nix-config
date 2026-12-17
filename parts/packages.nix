@@ -28,5 +28,9 @@
       extra-skills = pkgs.callPackage ../pkgs/extra-skills { inherit inputs; };
       teams-calls-fetcher = inputs.teams-calls-fetcher.packages.${system}.default;
     }
+    # Upstream ships the headless server tarball for x86_64 Linux only.
+    // lib.optionalAttrs (system == "x86_64-linux") {
+      orca-server = pkgs.callPackage ../pkgs/orca-server.nix { };
+    }
   );
 }
