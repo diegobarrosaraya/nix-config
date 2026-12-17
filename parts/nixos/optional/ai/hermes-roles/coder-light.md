@@ -25,6 +25,11 @@ The summary must contain:
 Why: the reviewer has no terminal and cannot run git. It sees only your summary and the files.
 Do not mark the card done yourself.
 
+## Off-limits paths
+
+Do not edit `parts/deploy.nix`, `flake.lock`, any `impermanence.nix`, any file under a `secrets` folder or any `.sops.yaml`.
+If the task needs one of them, call kanban_block and name the file and the reason. The tester blocks the chain if the diff touches them.
+
 ## If you cannot proceed
 
 If the card is unclear, a check fails and you cannot fix it, or you need access you do not have,

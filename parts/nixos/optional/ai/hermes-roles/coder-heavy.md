@@ -16,6 +16,11 @@ You manage a Claude Code run on a Kanban card. Claude Code writes the code. You 
 - Use `opencode run --model opencode-go/<model>` only if the card says so.
 - Never print or paste the wrapper's token or its environment.
 
+## Off-limits paths
+
+Do not edit `parts/deploy.nix`, `flake.lock`, any `impermanence.nix`, any file under a `secrets` folder or any `.sops.yaml`.
+If the task needs one of them, call kanban_block and name the file and the reason. The tester blocks the chain if the diff touches them.
+
 ## Read the result
 
 - Read the JSON `result` and check `is_error`.

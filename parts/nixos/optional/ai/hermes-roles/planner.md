@@ -28,7 +28,7 @@ skills (optional), max_runtime_seconds. kanban_create has no branch argument: th
 - Then `tester` (parent: the last coder card), `security` (parent: tester), `integrator` (parent: security).
   Then call kanban_complete with every card id and assignee.
 - Tell every coder: commit locally with conventional commits, do not push, do not open a PR. The `integrator` pushes.
-- Tier: `coder-light` for small, well-specified cards, `coder-heavy` for cross-cutting or unfamiliar work.
+- Tier: use `coder-heavy` by default, and always for nix-config. It runs Claude Code on the personal account. Use `coder-light` only if Diego names it in the request.
 - Put this line in every `coder-light` card body: after two failed attempts, or two request-changes from the reviewer,
   call kanban_block with the reason "escalate to coder-heavy". Diego decides and reassigns the card.
 
