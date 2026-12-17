@@ -612,4 +612,25 @@ in
         done
         touch $out
       '';
+
+  # The Orca merge changes only settings.agentCmdOverrides and agentDefaultEnv.
+  flake.checks.x86_64-linux.orca-config-merge =
+    let
+      merge = import ./home/features/ai/_orca-merge.nix {
+        inherit pkgs lib;
+        agents.claude = { command = "claude-x"; env.A = "1"; };
+      };
+    in
+    pkgs.runCommand "orca-config-merge" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      f=$TMPDIR/orca-data.json
+      echo '{"repos":[1],"settings":{"agentCmdOverrides":{"codex":"c"},"agentDefaultEnv":{"claude":{"B":"2"}}}}' > $f
+      ${merge} $f
+      jq -e '.repos == [1] and .settings.agentCmdOverrides == {codex:"c", claude:"claude-x"}
+             and .settings.agentDefaultEnv.claude == {B:"2", A:"1"}' $f
+      cp $f $TMPDIR/once; ${merge} $f; cmp $f $TMPDIR/once
+      echo '{}' > $f; ${merge} $f; jq -e '.settings.agentCmdOverrides.claude == "claude-x"' $f
+      # A missing file is skipped, not created.
+      ${merge} $TMPDIR/none 2>/dev/null; [ ! -e $TMPDIR/none ]
+      touch $out
+    '';
 }

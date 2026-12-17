@@ -7,6 +7,7 @@
     ai-mcp
     ai-opencode
     ai-ai-tools
+    ai-orca-config
 
   ];
 };

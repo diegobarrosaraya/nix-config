@@ -96,6 +96,9 @@
       programs.nushell.shellAliases.hermes = "sudo -u hermes /run/current-system/sw/bin/hermes-tui";
       programs.nushell.shellAliases.hermes-kanban = "sudo -u hermes /run/current-system/sw/bin/hermes-kanban";
 
+      # Orca starts this account's launcher, not plain claude. rubi has no NVIDIA launcher.
+      programs.orca-config.agents = privateConfig.rubiOrcaAgents or { };
+
       # Work account for coding jobs (claude-<name> launcher, token from sops). Only the
       # accounts rubi may use, from the private repo. Hermes wrappers: ai/hermes-agent.nix.
       programs.claude-code-config = {
