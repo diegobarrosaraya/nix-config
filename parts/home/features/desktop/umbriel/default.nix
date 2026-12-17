@@ -270,7 +270,6 @@
               "prponkshe/umbriel-displays"
               "levi/warp" # drives warp-cli/warp-svc from network-cloudflare-warp
               "felipeartur/ai-usagebar" # CLI comes from ai-tools.nix
-              "avivbintangaringga/nix-monitor"
               "rylos/syncthing"
               "noctalia/wallhaven"
               "rylos/tailnet"

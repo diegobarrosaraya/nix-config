@@ -50,11 +50,6 @@
             "grafito"
           ];
         };
-        "${config.home.homeDirectory}/Projects" = {
-          id = "media-projects";
-          ignorePerms = true;
-          devices = [ "cobalto" ];
-        };
         "${config.home.homeDirectory}/Pictures" = {
           id = "media-pictures";
           ignorePerms = true;
@@ -70,28 +65,13 @@
 
 
   # .stignore is never synced, so each machine declares its own. Keep the file
-  # manager's .Trash-* out of every synced folder. force: Projects/.stignore
-  # existed before home-manager owned it.
+  # manager's .Trash-* out of every synced folder.
   home.file =
     lib.genAttrs
       (map (d: "${d}/.stignore") [ "Music" "Books" "Documents" "Notes" "Pictures" ])
       (_: { text = ".Trash-*\n"; force = true; })
     // {
       ".config/syncthing/.stfolder".text = "";
-      "Projects/.stignore" = {
-        force = true;
-        text = ''
-          (?d).git
-          node_modules
-          target
-          .direnv
-          result
-          __pycache__
-          .venv
-          .cache
-          .Trash-*
-        '';
-      };
     };
 
   xdg.userDirs.extraConfig = {

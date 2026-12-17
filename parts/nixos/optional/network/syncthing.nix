@@ -57,12 +57,6 @@
       };
 
       folders = {
-        "media-projects" = {
-          path = "/srv/media/Repos";
-          ignorePerms = true;
-          devices = [ "rubi" ];
-        };
-
         "media-documents" = {
           path = "/srv/media/Documents";
           ignorePerms = true;
@@ -168,7 +162,6 @@
 
     # A file manager on rubi put .Trash-1000 inside a synced folder. Its 0700
     # dirs (owned by media) broke the Syncthing watcher. f+ rewrites the file.
-    "f+ /srv/media/Repos/.stignore 0664 diego media - .Trash-*"
     "f+ /srv/media/Documents/.stignore 0664 diego media - .Trash-*"
     "f+ /srv/media/Obsidian/obsidiana/.stignore 0664 diego media - .Trash-*"
     "f+ /srv/media/Pictures/.stignore 0664 diego media - .Trash-*"
