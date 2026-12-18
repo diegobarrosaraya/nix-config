@@ -333,7 +333,8 @@
   boot.extraModprobeConfig = "options vfio-pci ids=10ec:818b";
 
   # Personal-account Orca that rubi drives as a Remote Orca Server.
-  services.orca-server.enable = true;
+  # The IP: rubi does not use Tailscale DNS, so the name "cobalto" does not resolve there.
+  services.orca-server = { enable = true; pairingAddress = "100.69.115.53"; };
 
   services.zennotes = {
     enable = true;

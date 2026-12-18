@@ -89,8 +89,9 @@
   launchd.user.agents.orca-server.serviceConfig = {
     ProgramArguments = [
       "/opt/homebrew/bin/orca" "serve" "--port" "6768"
-      # lazulita's Tailscale address, so the port is not open on the LAN.
-      "--bind" "100.86.163.81" "--pairing-address" "lazulita"
+      # lazulita's Tailscale address: binding it keeps the port off the LAN, and rubi
+      # cannot resolve the name "lazulita" (no Tailscale DNS there).
+      "--bind" "100.86.163.81" "--pairing-address" "100.86.163.81"
     ];
     EnvironmentVariables = {
       # Orca's documented fix for `orca serve` aborting when no GUI session is up.
