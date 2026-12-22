@@ -28,6 +28,7 @@
     network-cloudflare-warp
     rubi-sops
     rubi-cobalto-shares
+    rubi-data-disk
     rubi-hermes
 
     rubi-impermanence
