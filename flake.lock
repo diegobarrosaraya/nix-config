@@ -1204,18 +1204,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798141057,
-        "narHash": "sha256-mKPT9RbpHOKjaKsCoeMapMK/LQ71AuieJfRjLoOmjSA=",
-        "ref": "feat/v1",
-        "rev": "843de283a7d153e99d2a884570a987cd0109ebf7",
-        "revCount": 7,
-        "type": "git",
-        "url": "file:///home/diego/Projects/Personal/noctalia-bitbucket"
+        "lastModified": 1798142723,
+        "narHash": "sha256-wtY8vncR169nf3Q6t4TgOhnv4k/uzLwDSVeWVNUdQc0=",
+        "owner": "diegobarrosaraya",
+        "repo": "noctalia-bitbucket",
+        "rev": "1e894ec8561da3219e18ac3502663b1fe7514040",
+        "type": "github"
       },
       "original": {
-        "ref": "feat/v1",
-        "type": "git",
-        "url": "file:///home/diego/Projects/Personal/noctalia-bitbucket"
+        "owner": "diegobarrosaraya",
+        "repo": "noctalia-bitbucket",
+        "type": "github"
       }
     },
     "noctalia-greeter": {
