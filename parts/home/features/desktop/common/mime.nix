@@ -6,17 +6,17 @@
     enable = true;
     defaultApplications = {
 
-      "text/html" = [ "zen.desktop" ];
-      "x-scheme-handler/http" = [ "zen.desktop" ];
-      "x-scheme-handler/https" = [ "zen.desktop" ];
-      "x-scheme-handler/about" = [ "zen.desktop" ];
-      "x-scheme-handler/unknown" = [ "zen.desktop" ];
-      "application/xhtml+xml" = [ "zen.desktop" ];
-      "application/x-extension-htm" = [ "zen.desktop" ];
-      "application/x-extension-html" = [ "zen.desktop" ];
-      "application/x-extension-shtml" = [ "zen.desktop" ];
-      "application/x-extension-xhtml" = [ "zen.desktop" ];
-      "application/x-extension-xht" = [ "zen.desktop" ];
+      "text/html" = [ "helium.desktop" ];
+      "x-scheme-handler/http" = [ "helium.desktop" ];
+      "x-scheme-handler/https" = [ "helium.desktop" ];
+      "x-scheme-handler/about" = [ "helium.desktop" ];
+      "x-scheme-handler/unknown" = [ "helium.desktop" ];
+      "application/xhtml+xml" = [ "helium.desktop" ];
+      "application/x-extension-htm" = [ "helium.desktop" ];
+      "application/x-extension-html" = [ "helium.desktop" ];
+      "application/x-extension-shtml" = [ "helium.desktop" ];
+      "application/x-extension-xhtml" = [ "helium.desktop" ];
+      "application/x-extension-xht" = [ "helium.desktop" ];
 
       "inode/directory" = [ "org.gnome.Nautilus.desktop" ];
 

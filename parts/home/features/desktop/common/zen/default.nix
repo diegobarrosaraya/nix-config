@@ -67,7 +67,8 @@
 
       programs.zen-browser = {
         enable = true;
-        setAsDefaultBrowser = true;
+        # Helium is the default browser (desktop-common-mime); Zen stays installed for the Web workspace.
+        setAsDefaultBrowser = false;
         inherit policies;
         # name stays "beta" so the icon name stays zen-browser. The tarball is stable.
         unwrappedPackage = pkgs.callPackage (builtins.toFile "zen-package.nix" patchedPackage) {
