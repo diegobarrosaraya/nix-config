@@ -1235,6 +1235,26 @@
         "type": "github"
       }
     },
+    "noctalia-orca": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798144859,
+        "narHash": "sha256-GwCPqDcu3aOfFJRVYkxGJiAPQJqvAerqBPoZb8ieGos=",
+        "ref": "refs/heads/feat/v1",
+        "rev": "7fb906cb19ab37edc4af98a987e7a081751baf0f",
+        "revCount": 13,
+        "type": "git",
+        "url": "file:///home/diego/Projects/Personal/noctalia-orca"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/diego/Projects/Personal/noctalia-orca"
+      }
+    },
     "noctalia-plugins": {
       "flake": false,
       "locked": {
@@ -1428,6 +1448,7 @@
         "noctalia": "noctalia",
         "noctalia-bitbucket": "noctalia-bitbucket",
         "noctalia-greeter": "noctalia-greeter",
+        "noctalia-orca": "noctalia-orca",
         "noctalia-plugins": "noctalia-plugins",
         "pocock-skills": "pocock-skills",
         "ponytail": "ponytail",

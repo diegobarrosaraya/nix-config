@@ -84,6 +84,7 @@
         inputs.noctalia.homeModules.default
         inputs.luciole.homeModules.default
         inputs.noctalia-bitbucket.homeManagerModules.default
+        inputs.noctalia-orca.homeManagerModules.default
       ];
 
       # Bitbucket PRs in the bar. It adds its own path source, enabled entry and plugin
@@ -93,6 +94,10 @@
         enable = true;
         accounts = privateConfig.rubiBitbucketAccounts or { };
       };
+
+      # Orca agents in the bar: working, needs you, done. It adds its own path source, enabled
+      # entry and plugin settings; orca comes from the session PATH.
+      programs.noctalia-orca.enable = true;
 
       programs.umbriel = {
         enable = true;
@@ -394,6 +399,7 @@
                   padding = 6.0;
                   members = [
                     "bar_4"
+                    "orca"
                     "claude"
                     "bitbucket"
                   ];
@@ -429,6 +435,7 @@
             };
             bar_7.type = "prponkshe/umbriel-displays:bar";
             localsend.type = "0rgl/localsend-plus:widget";
+            orca.type = "diegobarrosa/orca:bar";
             claude.type = "lowcache/claude-companion:pulse";
             bitbucket.type = "diegobarrosa/bitbucket:bar";
             warp_2.type = "levi/warp:warp";
