@@ -83,14 +83,25 @@ stdenvNoCC.mkDerivation {
       --replace-fail 'readingGlyph(item.glyph or providerGlyph(entry.id, entry.brand),' \
         'providerMark(entry, identityColor, item.glyph) or readingGlyph(item.glyph,' \
       --replace-fail 'noctalia.setUpdateInterval(30000)' 'noctalia.setUpdateInterval(2000)' \
-      --replace-fail '        local reading = hasSubmodels and valueNode or withCountdown(valueNode, metric, true)' \
-        '        -- ring (vertical bar only): a gauge in place of the percentage text; the countdown still shows near the limit.
+      --replace-fail '        if glyph ~= nil then vertNodes[#vertNodes + 1] = glyph end' \
+        '        -- ring (vertical bar only): a gauge around the logo in place of the percentage text.
+            -- Sizes are before the bar scale (1.5 here): 22 px is the widest ring that clears the capsule.
+            -- No stacking container exists: the 13 px mark is laid out under the ring, then painted 17.5 px up into its centre.
             local ring = percent ~= nil and visualization == "ring" and not hasSubmodels
             if ring then
-                vertNodes[#vertNodes + 1] = ui.ring({ progress = math.max(0, math.min(100, percent)) / 100,
-                    fill = fill, track = "on_surface/0.16", thickness = 3, width = 18, height = 18 })
-            end
-            local reading = hasSubmodels and valueNode or withCountdown(not ring and valueNode or nil, metric, true)' \
+                local logo = shared.providerLogo(entry.id, entry.brand, identityColor)
+                local mark = logo and ui.image({ path = logo, width = 13, height = 13, fit = "contain" })
+                    or ui.glyph({ name = providerGlyph(entry.id, entry.brand), size = 13, color = identityColor })
+                vertNodes[#vertNodes + 1] = ui.column({ width = 22, height = 22, align = "center" }, {
+                    ui.ring({ progress = math.max(0, math.min(100, percent)) / 100,
+                        fill = fill, track = "on_surface/0.16", thickness = 2, width = 22, height = 22 }),
+                    ui.column({ translateY = -17.5, align = "center" }, { mark }),
+                })
+            elseif glyph ~= nil then
+                vertNodes[#vertNodes + 1] = glyph
+            end' \
+      --replace-fail '        local reading = hasSubmodels and valueNode or withCountdown(valueNode, metric, true)' \
+        '        local reading = hasSubmodels and valueNode or withCountdown(not ring and valueNode or nil, metric, true)' \
       --replace-fail 'function update()
         render()
     end' \
