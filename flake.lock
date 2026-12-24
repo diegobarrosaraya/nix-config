@@ -1204,11 +1204,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798140893,
-        "narHash": "sha256-cZiirkZJoPKtljVKqFW/OpljM105SytdCzlGCKJYJtw=",
+        "lastModified": 1798141057,
+        "narHash": "sha256-mKPT9RbpHOKjaKsCoeMapMK/LQ71AuieJfRjLoOmjSA=",
         "ref": "feat/v1",
-        "rev": "1c79e20c3ff48b062ebacb4ba4ef7c5185204246",
-        "revCount": 6,
+        "rev": "843de283a7d153e99d2a884570a987cd0109ebf7",
+        "revCount": 7,
         "type": "git",
         "url": "file:///home/diego/Projects/Personal/noctalia-bitbucket"
       },
