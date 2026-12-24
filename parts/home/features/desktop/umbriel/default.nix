@@ -298,7 +298,6 @@
               # Hooks are optional and the installer edits ~/.claude/settings.json, so it is not run here:
               # without them the plugin still reads Claude Code's session files.
               "lowcache/claude-companion"
-              "raycursive/github-prs" # uses gh
               "ghillb/prompt-library"
             ];
             # An explicit list replaces the default git sources. Path sources are never updated by Noctalia.
@@ -396,7 +395,6 @@
                   members = [
                     "bar_4"
                     "claude"
-                    "prs"
                     "bitbucket"
                   ];
                 }
@@ -432,7 +430,6 @@
             bar_7.type = "prponkshe/umbriel-displays:bar";
             localsend.type = "0rgl/localsend-plus:widget";
             claude.type = "lowcache/claude-companion:pulse";
-            prs.type = "raycursive/github-prs:bar";
             bitbucket.type = "diegobarrosa/bitbucket:bar";
             warp_2.type = "levi/warp:warp";
             battery = {
