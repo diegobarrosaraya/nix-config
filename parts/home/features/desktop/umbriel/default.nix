@@ -246,6 +246,10 @@
         launchOrFocus
         pkgs.zoom-us
         pkgs.bitwarden-cli
+        # LocalSend Plus: file and folder pickers, clipboard sends.
+        pkgs.zenity
+        pkgs.wl-clipboard
+        pkgs.xdg-utils
         # gtk.enable is false, so gtk.iconTheme would install nothing. The name is set through dconf below.
         config.stylix.icons.package
       ];
@@ -274,6 +278,9 @@
               "noctalia/wallhaven"
               "rylos/tailnet"
               "tordex/processes"
+              # The plugin is the only LocalSend frontend. Its service runs the controller as the daemon,
+              # so no LocalSend app or separate unit may hold port 53317 (opened in the rubi firewall).
+              "0rgl/localsend-plus"
             ];
             # An explicit list replaces the default git sources. Path sources are never updated by Noctalia.
             source = [
@@ -316,6 +323,11 @@
               panel_placement = "floating";
             };
             "rylos/tailnet".panel_placement = "floating";
+            "0rgl/localsend-plus" = {
+              # Store path, so the session PATH does not matter and the plugin's cargo update script is never needed.
+              controller_path = "${pkgs.localsend-controller}/bin/localsend-controller";
+              luciole_menu = true;
+            };
           };
 
           audio.colorize_icons = true;
@@ -338,6 +350,7 @@
               center = [ "workspaces" ];
               end = [
                 "bar_6"
+                "localsend"
                 "bar_7"
                 "bar_4"
                 "warp_2"
@@ -379,6 +392,7 @@
               show_count = false;
             };
             bar_7.type = "prponkshe/umbriel-displays:bar";
+            localsend.type = "0rgl/localsend-plus:widget";
             warp_2.type = "levi/warp:warp";
             battery = {
               display_mode = "graphic";

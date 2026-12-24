@@ -7,6 +7,7 @@
   material-symbols-filled = pkgs.callPackage ./material-symbols-filled.nix { };
   yamis-icon-theme = pkgs.callPackage ./yamis-icon-theme.nix { };
   twg-cli = pkgs.callPackage ./twg-cli.nix { };
+  localsend-controller = pkgs.callPackage ./localsend-controller.nix { };
   reel-transcribe = import ./reel-transcribe.nix { inherit pkgs; };
   inherit (pkgs.callPackage ./device-mount.nix { }) device-mount device-umount;
 } // privatePackages
