@@ -85,7 +85,7 @@
   };
 
   # Headless Orca that rubi's Orca drives as a Remote Orca Server; agents use this
-  # Mac's Claude login. Do not open Orca.app here too: both use the same data dir.
+  # Mac's Claude login. It keeps its own data root so Orca.app can run beside it.
   launchd.user.agents.orca-server.serviceConfig = {
     ProgramArguments = [
       "/opt/homebrew/bin/orca" "serve" "--port" "6768"
@@ -96,6 +96,8 @@
     EnvironmentVariables = {
       # Orca's documented fix for `orca serve` aborting when no GUI session is up.
       ORCA_SERVE_RUNTIME = "orcad";
+      # orcad locks its data root; the default is Orca.app's, which then refuses to open.
+      ORCA_USER_DATA = "/Users/diego/Library/Application Support/orca-server";
       PATH = "/etc/profiles/per-user/diego/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     };
     RunAtLoad = true;
