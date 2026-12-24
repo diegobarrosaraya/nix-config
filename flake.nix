@@ -43,6 +43,12 @@
       url = "github:noctalia-dev/official-plugins";
       flake = false;
     };
+    # Bitbucket pull request plugin for Noctalia (package + home-manager module).
+    # Local until the repo is published, so only rubi can build it.
+    noctalia-bitbucket = {
+      url = "git+file:///home/diego/Projects/Personal/noctalia-bitbucket?ref=feat/v1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # CLI behind the Noctalia ai-usagebar plugin. Not in nixpkgs.
     ai-usagebar = {

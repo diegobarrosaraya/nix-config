@@ -6,6 +6,7 @@
       inputs,
       lib,
       pkgs,
+      privateConfig ? { },
       ...
     }:
     let
@@ -82,7 +83,16 @@
         inputs.umbriel.homeModules.default
         inputs.noctalia.homeModules.default
         inputs.luciole.homeModules.default
+        inputs.noctalia-bitbucket.homeManagerModules.default
       ];
+
+      # Bitbucket PRs in the bar. It adds its own path source, enabled entry and plugin
+      # settings. Accounts and tokens come from the private repo (rubiBitbucketAccounts,
+      # nixosModules.bitbucketSecretsRubi); with none it shows its setup state.
+      programs.noctalia-bitbucket = {
+        enable = true;
+        accounts = privateConfig.rubiBitbucketAccounts or { };
+      };
 
       programs.umbriel = {
         enable = true;
@@ -387,6 +397,7 @@
                     "bar_4"
                     "claude"
                     "prs"
+                    "bitbucket"
                   ];
                 }
                 {
@@ -422,6 +433,7 @@
             localsend.type = "0rgl/localsend-plus:widget";
             claude.type = "lowcache/claude-companion:pulse";
             prs.type = "raycursive/github-prs:bar";
+            bitbucket.type = "diegobarrosa/bitbucket:bar";
             warp_2.type = "levi/warp:warp";
             battery = {
               display_mode = "graphic";

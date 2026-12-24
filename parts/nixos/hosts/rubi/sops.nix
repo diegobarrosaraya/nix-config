@@ -12,7 +12,11 @@
 with lib;
 
 {
-  imports = [ inputs.sops-nix.nixosModules.sops ];
+  imports = [
+    inputs.sops-nix.nixosModules.sops
+    # bitbucket-token-<account> for the Noctalia Bitbucket plugin (desktop-umbriel), owner diego only.
+    (inputs.private-config.nixosModules.bitbucketSecretsRubi or { })
+  ];
 
   sops = {
     defaultSopsFile = "${self}/hosts/${config.networking.hostName}/secrets.yaml";

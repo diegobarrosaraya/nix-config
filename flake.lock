@@ -1197,6 +1197,27 @@
         "type": "github"
       }
     },
+    "noctalia-bitbucket": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798130339,
+        "narHash": "sha256-Wj5Df+F1RIfhBQqTJ6vlo/HhTg8DXpfWHzVGAjMNXUY=",
+        "ref": "feat/v1",
+        "rev": "caf791b3c6166bbd5dd36a20c3174f058dcdff32",
+        "revCount": 5,
+        "type": "git",
+        "url": "file:///home/diego/Projects/Personal/noctalia-bitbucket"
+      },
+      "original": {
+        "ref": "feat/v1",
+        "type": "git",
+        "url": "file:///home/diego/Projects/Personal/noctalia-bitbucket"
+      }
+    },
     "noctalia-greeter": {
       "inputs": {
         "nixpkgs": "nixpkgs_8"
@@ -1406,6 +1427,7 @@
         "nixpkgs-ytdlp": "nixpkgs-ytdlp",
         "nixvirt": "nixvirt",
         "noctalia": "noctalia",
+        "noctalia-bitbucket": "noctalia-bitbucket",
         "noctalia-greeter": "noctalia-greeter",
         "noctalia-plugins": "noctalia-plugins",
         "pocock-skills": "pocock-skills",
