@@ -97,7 +97,8 @@
       # Orca's documented fix for `orca serve` aborting when no GUI session is up.
       ORCA_SERVE_RUNTIME = "orcad";
       # orcad locks its data root; the default is Orca.app's, which then refuses to open.
-      ORCA_USER_DATA = "/Users/diego/Library/Application Support/orca-server";
+      # orcad reads ORCA_USER_DATA_PATH; the ORCA_USER_DATA its error message names is ignored.
+      ORCA_USER_DATA_PATH = "/Users/diego/Library/Application Support/orca-server";
       PATH = "/etc/profiles/per-user/diego/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
     };
     RunAtLoad = true;
