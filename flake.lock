@@ -1242,11 +1242,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798144859,
-        "narHash": "sha256-GwCPqDcu3aOfFJRVYkxGJiAPQJqvAerqBPoZb8ieGos=",
+        "lastModified": 1798145274,
+        "narHash": "sha256-zjbvdBd6/RoSLIIItBMjTAkFR/D0SHHQXjGbR6Vg4cs=",
         "ref": "refs/heads/feat/v1",
-        "rev": "7fb906cb19ab37edc4af98a987e7a081751baf0f",
-        "revCount": 13,
+        "rev": "0120297a75c03c18581b2e46c1174da8b5b65343",
+        "revCount": 15,
         "type": "git",
         "url": "file:///home/diego/Projects/Personal/noctalia-orca"
       },
