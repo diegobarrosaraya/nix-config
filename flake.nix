@@ -48,9 +48,9 @@
       url = "github:diegobarrosaraya/noctalia-bitbucket";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Orca agents plugin for Noctalia (package + home-manager module). Local until the repo is published.
+    # Orca agents plugin for Noctalia (package + home-manager module).
     noctalia-orca = {
-      url = "git+file:///home/diego/Projects/Personal/noctalia-orca";
+      url = "github:diegobarrosaraya/noctalia-orca";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
