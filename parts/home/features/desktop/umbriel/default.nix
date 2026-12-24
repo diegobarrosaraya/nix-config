@@ -250,6 +250,10 @@
         pkgs.zenity
         pkgs.wl-clipboard
         pkgs.xdg-utils
+        # Claude companion: its session scanner and notifications. Prompt library: types prompts into the focused window.
+        pkgs.python3
+        pkgs.libnotify
+        pkgs.wtype
         # gtk.enable is false, so gtk.iconTheme would install nothing. The name is set through dconf below.
         config.stylix.icons.package
       ];
@@ -273,7 +277,7 @@
               "noctalia/screen_recorder"
               "prponkshe/umbriel-displays"
               "levi/warp" # drives warp-cli/warp-svc from network-cloudflare-warp
-              "felipeartur/ai-usagebar" # CLI comes from ai-tools.nix
+              "diego/ai-usagebar" # felipeartur/ai-usagebar with brand logos (pkgs/noctalia-ai-usagebar.nix); CLI from ai-tools.nix
               "rylos/syncthing"
               "noctalia/wallhaven"
               "rylos/tailnet"
@@ -281,6 +285,11 @@
               # The plugin is the only LocalSend frontend. Its service runs the controller as the daemon,
               # so no LocalSend app or separate unit may hold port 53317 (opened in the rubi firewall).
               "0rgl/localsend-plus"
+              # Hooks are optional and the installer edits ~/.claude/settings.json, so it is not run here:
+              # without them the plugin still reads Claude Code's session files.
+              "lowcache/claude-companion"
+              "raycursive/github-prs" # uses gh
+              "ghillb/prompt-library"
             ];
             # An explicit list replaces the default git sources. Path sources are never updated by Noctalia.
             source = [
@@ -296,11 +305,17 @@
                 location = "https://github.com/noctalia-dev/community-plugins";
                 enabled = true;
               }
+              {
+                name = "patched";
+                kind = "path";
+                location = "${pkgs.noctalia-ai-usagebar}";
+                enabled = true;
+              }
             ];
           };
 
           plugin_settings = {
-            "felipeartur/ai-usagebar" = {
+            "diego/ai-usagebar" = {
               panel_placement = "floating";
               panel_position = "auto";
               show_priorities = true;
@@ -342,18 +357,16 @@
               scale = 1.5;
               margin_ends = 0;
               widget_spacing = 15;
+              # Layout from the 2026-12-24 Noctalia artifact: AI and dev signals in one capsule mid-rail,
+              # network plugins in a second one above the system icons. Media lives in the control center.
               start = [
                 "launcher"
                 "bar_5"
-                "group:g1"
+                "workspaces"
               ];
-              center = [ "workspaces" ];
+              center = [ "group:ai" ];
               end = [
-                "bar_6"
-                "localsend"
-                "bar_7"
-                "bar_4"
-                "warp_2"
+                "group:net"
                 "output_volume"
                 "bluetooth"
                 "network"
@@ -363,17 +376,32 @@
               ];
               capsule_group = [
                 {
-                  id = "g1";
+                  id = "ai";
                   accordion = false;
-                  accordion_direction = "end";
                   border_width = 1.0;
                   enabled = true;
                   fill = "surface_container";
                   opacity = 1.0;
                   padding = 6.0;
                   members = [
-                    "audio_visualizer"
-                    "media"
+                    "bar_4"
+                    "claude"
+                    "prs"
+                  ];
+                }
+                {
+                  id = "net";
+                  accordion = false;
+                  border_width = 1.0;
+                  enabled = true;
+                  fill = "surface_container";
+                  opacity = 1.0;
+                  padding = 6.0;
+                  members = [
+                    "bar_6"
+                    "localsend"
+                    "warp_2"
+                    "bar_7"
                   ];
                 }
               ];
@@ -382,9 +410,8 @@
 
           widget = {
             bar_4 = {
-              type = "felipeartur/ai-usagebar:bar";
-              show_value = false;
-              visualization = "none";
+              type = "diego/ai-usagebar:bar";
+              visualization = "ring";
             };
             bar_5.type = "noctalia/umbriel-companion:bar";
             bar_6 = {
@@ -393,6 +420,8 @@
             };
             bar_7.type = "prponkshe/umbriel-displays:bar";
             localsend.type = "0rgl/localsend-plus:widget";
+            claude.type = "lowcache/claude-companion:pulse";
+            prs.type = "raycursive/github-prs:bar";
             warp_2.type = "levi/warp:warp";
             battery = {
               display_mode = "graphic";
@@ -414,6 +443,7 @@
               capsule_fill = "on_tertiary";
               hide_when_empty = true;
               pill_scale = 0.65;
+              show_labels = false;
             };
           };
 
