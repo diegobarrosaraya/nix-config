@@ -143,11 +143,11 @@
     "confluence-cloud-mcp": {
       "flake": false,
       "locked": {
-        "lastModified": 1793904859,
-        "narHash": "sha256-LXNH+rwBPMLQoyUlOW5CqZYd/3y8gGXXZLHzfNgWGP4=",
+        "lastModified": 1795440216,
+        "narHash": "sha256-G8ZizoLnlmxVI2nBXQh0ufpBLH0OriVQGLdVgago1TU=",
         "ref": "refs/heads/main",
-        "rev": "7c970665ff264e0ce6834e384840787ff42bfa3c",
-        "revCount": 49,
+        "rev": "7958dc5381011812ec3a352d3d3fb1ef7bc6acb6",
+        "revCount": 50,
         "type": "git",
         "url": "ssh://git@github.com/diegobarrosaraya/confluence-cloud-mcp.git"
       },
@@ -667,11 +667,11 @@
     "jira-cloud-mcp": {
       "flake": false,
       "locked": {
-        "lastModified": 1784846136,
-        "narHash": "sha256-wBxBVjXIOMMc/e8sN8bXdKoLrEIRXRobgu1CremcRg8=",
+        "lastModified": 1795440216,
+        "narHash": "sha256-adScFjr6iVxPvW77iOs6bSshzC3jFmrhRnkNqwgW02k=",
         "ref": "refs/heads/main",
-        "rev": "ab965c4099b3fc2e0cb89c5a1ddc85b87af7b412",
-        "revCount": 13,
+        "rev": "45a2e4ec34362d2918f4f3def5f6e16310253f08",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://git@github.com/diegobarrosaraya/jira-cloud-mcp.git"
       },
@@ -929,11 +929,11 @@
     },
     "nixpkgs_10": {
       "locked": {
-        "lastModified": 1790822859,
-        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -1357,11 +1357,11 @@
         "x-context-mcp": "x-context-mcp"
       },
       "locked": {
-        "lastModified": 1797444502,
-        "narHash": "sha256-2ee4ehZX6u/c5kYH4R3klgGvIPi2zchasgM8siqH+Oc=",
+        "lastModified": 1798140637,
+        "narHash": "sha256-iKqS5GN/3h0cRPs8eE10XHQjhEYOyD2l1uzTRFotwc8=",
         "ref": "refs/heads/master",
-        "rev": "2487959ba27c70358ce4a966343240bc39b5a27e",
-        "revCount": 172,
+        "rev": "ddbace7053790c5587c7126c2f9c32751032c71e",
+        "revCount": 174,
         "type": "git",
         "url": "ssh://git@github.com/diegobarrosaraya/nix-private-config.git"
       },
