@@ -1,9 +1,19 @@
 { ... }:
 {
   flake.modules.nixos.network-cloudflare-warp =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
 
     {
+      # warp-svc 2026.8 parses the systemd version as "<major>.<minor>-<suffix>" and fails on nixpkgs'
+      # plain "262.2". It then skips systemd-resolved, never points DNS at its proxy, and its own
+      # connectivity check ends in DNSLookupFailed. A dash in the version tag satisfies the parser.
+      # shortcut: rebuilds systemd, drop this once WARP parses a version without a dash.
+      systemd.package = pkgs.systemd.overrideAttrs (old: {
+        mesonFlags =
+          (lib.filter (f: !(lib.hasPrefix "-Dversion-tag=" f)) old.mesonFlags)
+          ++ [ (lib.mesonOption "version-tag" "${old.version}-nix") ];
+      });
+
       # Cloudflare One client (warp-svc + warp-cli). Enrollment is interactive
       # (browser SSO), so it is not declared here; see the private notes.
       services.cloudflare-warp = {
