@@ -30,6 +30,7 @@
     rubi-cobalto-shares
     rubi-data-disk
     rubi-hermes
+    ai-orca-server
 
     rubi-impermanence
 
@@ -37,6 +38,7 @@
 
     desktop-devices
     desktop-desktop-common
+    desktop-vr
 
     # shortcut: the two extra `imports` levels put this module at the same
     # module-tree depth as a flake.modules.* reference, which keeps
@@ -63,6 +65,9 @@
     plymouth.enable = true;
     limine.enable = true;
   };
+
+  # Orca desktop and server share one data dir: start the server by hand with the app closed.
+  services.orca-server = { enable = true; autoStart = false; };
 
   documentation.nixos.enable = false;
 
