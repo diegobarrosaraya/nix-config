@@ -27,6 +27,7 @@ in
     environment.systemPackages = with pkgs; [
       sshfs
       libimobiledevice
+      iloader # sideloads SideStore/LiveContainer onto iPhones over usbmuxd
       ifuse
       exfatprogs
       ntfs3g
