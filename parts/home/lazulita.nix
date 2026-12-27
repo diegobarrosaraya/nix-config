@@ -21,6 +21,8 @@
 
   # The vault arrives here through the Syncthing app (folder media-obsidian), not ~/Notes.
   custom.notesVault = "/Users/diego/obsidiana";
+  # The notes MCP goes to cobalto's server; the synced copy stays for vault skills.
+  custom.notesServer = "https://notes.minerales.network";
 
   # No sops here: every Claude profile logs in once with /login instead of a token file.
   # Work profiles also get the notes vault, as on cobalto and rubi.

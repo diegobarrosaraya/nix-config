@@ -21,7 +21,7 @@
         name = "helium-scaled";
         paths = [ inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = "wrapProgram $out/bin/helium --add-flags --force-device-scale-factor=1.5";
+        postBuild = "wrapProgram $out/bin/helium --add-flags --force-device-scale-factor=1.0";
       };
     in
     {
@@ -39,6 +39,9 @@
       };
 
       custom.git.signingKey = "~/.ssh/keys/git_ed25519.pub";
+
+      # The notes MCP goes to cobalto's server, as Hermes here already does.
+      custom.notesServer = "https://notes.minerales.network";
 
       colorscheme.mode = "dark";
       colorscheme.type = "colors";
@@ -65,6 +68,7 @@
         customPkgs.coderabbit-cli
         pkgs.zennotes-desktop
         pkgs.herdr-desktop # every terminal in it runs on herdr-core, so the phone app lists it
+        customPkgs.orca
         heliumScaled
         customPkgs.zennotes-cli
         pkgs.insync

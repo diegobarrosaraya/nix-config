@@ -23,6 +23,14 @@ in
     description = "Notes vault exposed to AI tools through the ZenNotes MCP.";
   };
 
+  # Set on hosts whose MCP should go through cobalto's ZenNotes server instead
+  # of a local copy. `zn` puts this below --server/--vault, so Hermes's flags win.
+  options.custom.notesServer = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "ZenNotes server the notes MCP uses instead of custom.notesVault.";
+  };
+
   config.programs.mcp-config = {
     enable = true;
 
@@ -36,6 +44,8 @@ in
       enable = true;
       cliPath = "${pkgs.writeShellScript "zn-notes" ''
         export ZENNOTES_VAULT="''${ZENNOTES_VAULT:-${config.custom.notesVault}}"
+        ${lib.optionalString (config.custom.notesServer != null)
+          ''export ZENNOTES_SERVER="''${ZENNOTES_SERVER:-${config.custom.notesServer}}"''}
         exec ${customPkgs.zennotes-cli}/bin/zn "$@"
       ''}";
     };
@@ -84,6 +94,10 @@ in
       autostart = false;
     };
   };
+
+  # The module's `${GITHUB_TOKEN}` placeholder makes Claude Code report the
+  # entry invalid (nothing exports it); the wrapper above reads the secret.
+  config.programs.mcp.servers.github.env = lib.mkForce { };
 
   # Work secrets for the Jira/Confluence/Tempo/JSM/Trello MCPs, sourced by
   # nushell (cli/nushell.nix). Generated from the private repo's secretEnv so
