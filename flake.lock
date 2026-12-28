@@ -1204,11 +1204,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798142723,
-        "narHash": "sha256-wtY8vncR169nf3Q6t4TgOhnv4k/uzLwDSVeWVNUdQc0=",
+        "lastModified": 1798460149,
+        "narHash": "sha256-umwXS050LkrDUMcahnb154ETCTha3FvUqeapbHsS3Ic=",
         "owner": "diegobarrosaraya",
         "repo": "noctalia-bitbucket",
-        "rev": "1e894ec8561da3219e18ac3502663b1fe7514040",
+        "rev": "37a5dc6b9bd72c35bc282e63cf1c0f4a00125183",
         "type": "github"
       },
       "original": {
