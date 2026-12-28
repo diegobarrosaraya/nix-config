@@ -22,9 +22,12 @@ in
       description = "Cito 800VA/480W line-interactive UPS";
       directives = [
         "protocol = megatec"
-        # The Cito sometimes misses the first Megatec probe after the port was closed
-        # ("Device not supported!"). A failed upsdrv start fails activation and rolls
-        # back the whole deploy (2026-12-27), so upsdrvctl tries five times.
+        # The Cito answers Q1 and F but replies "#-1" to the vendor query I, and
+        # without this the Megatec subdriver refuses it ("Device not supported!").
+        # Checked with nutdrv_qx -DDD on 2026-12-27.
+        "novendor"
+        # A failed upsdrv start fails activation and rolls back the whole deploy
+        # (2026-12-27), so upsdrvctl tries five times before it gives up.
         "maxretry = 5"
         "retrydelay = 10"
       ];
