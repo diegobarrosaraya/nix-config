@@ -282,22 +282,24 @@ def watch():
     feed = _cred("conduit-feed").split()
     if telegram_url and not telegram_secret:
         sys.exit("orca-watch: ORCA_WATCH_URL is set but the webhook-secret credential is missing")
-    old = json.loads(state_file.read_text()) if state_file.exists() else None
+    old = json.loads(state_file.read_text()) if state_file.exists() else {}
+    # A host seen for the first time (just paired, or the first run) only records a
+    # baseline. Without this, pairing a host reported every old agent as finished.
+    seen_hosts = {k.split("/", 1)[0] for k in old}
     new, events = {}, []
     for h in sorted(HOSTS):
         try:
             agents = orca(h, ["agent", "list"]).get("agents", [])
         except OrcaError as e:
             # Keep the last known states of an unreachable host, so it does not re-notify on return.
-            new.update({k: v for k, v in (old or {}).items() if k.startswith(h + "/")})
+            new.update({k: v for k, v in old.items() if k.startswith(h + "/")})
             print(f"orca-watch: {e}", file=sys.stderr)
             continue
         for a in agents:
             key = f"{h}/{a.get('orcaSessionId') or a.get('paneKey')}"
             st = a.get("state")
             new[key] = st
-            # The first run only records the baseline.
-            if old is None or old.get(key) == st or st not in ("done", *ATTENTION):
+            if h not in seen_hosts or old.get(key) == st or st not in ("done", *ATTENTION):
                 continue
             what = {"done": "finished", "blocked": "needs you", "waiting": "is waiting for you"}[st]
             where = _cut(a.get("workspace") or a.get("repo") or "?")
