@@ -622,14 +622,36 @@ in
         agents.claude = { command = "claude-x"; env.A = "1"; };
       };
     in
-    pkgs.runCommand "orca-config-merge" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      f=$TMPDIR/orca-data.json
-      echo '{"repos":[1],"settings":{"agentCmdOverrides":{"codex":"c"},"agentDefaultEnv":{"claude":{"B":"2"}}}}' > $f
-      ${merge} $f
-      jq -e '.repos == [1] and .settings.agentCmdOverrides == {codex:"c", claude:"claude-x"}
-             and .settings.agentDefaultEnv.claude == {B:"2", A:"1"}' $f
-      cp $f $TMPDIR/once; ${merge} $f; cmp $f $TMPDIR/once
-      echo '{}' > $f; ${merge} $f; jq -e '.settings.agentCmdOverrides.claude == "claude-x"' $f
+    # Orca 1.4.312 keeps settings as one JSON row in profile-state.db (see _orca-merge.nix).
+    pkgs.runCommand "orca-config-merge" { nativeBuildInputs = [ pkgs.jq pkgs.sqlite ]; } ''
+      db=$TMPDIR/profile-state.db
+      mk() {
+        rm -f $db $db.hm-backup
+        sqlite3 $db "CREATE TABLE profile_state_meta (key TEXT PRIMARY KEY, value TEXT);
+          CREATE TABLE profile_state_documents (domain TEXT PRIMARY KEY, payload TEXT, revision INTEGER,
+            updated_at INTEGER, content_hash TEXT);
+          INSERT INTO profile_state_meta VALUES ('revision', '7');"
+        [ -z "$1" ] || sqlite3 $db "INSERT INTO profile_state_documents VALUES ('settings', '$1', 7, 0, 'x');"
+      }
+      payload() { sqlite3 $db "SELECT payload FROM profile_state_documents WHERE domain = 'settings'"; }
+      rev() { sqlite3 $db "SELECT value FROM profile_state_meta WHERE key = 'revision'"; }
+
+      # Merges into the existing keys and keeps the rest.
+      mk '{"repos":[1],"agentCmdOverrides":{"codex":"c"},"agentDefaultEnv":{"claude":{"B":"2"}}}'
+      ${merge} $db
+      payload | jq -e '.repos == [1] and .agentCmdOverrides == {codex:"c", claude:"claude-x"}
+        and .agentDefaultEnv.claude == {B:"2", A:"1"}'
+      # Bumps the revision, stamps the row with it, and hashes the payload.
+      [ "$(rev)" = 8 ]
+      [ "$(sqlite3 $db "SELECT revision FROM profile_state_documents WHERE domain = 'settings'")" = 8 ]
+      [ "$(sqlite3 $db "SELECT content_hash FROM profile_state_documents")" = "$(payload | tr -d '\n' | sha256sum | cut -d' ' -f1)" ]
+      [ -f $db.hm-backup ]
+      # A second run changes nothing.
+      ${merge} $db; [ "$(rev)" = 8 ]
+      # An empty settings object gets the keys.
+      mk '{}'; ${merge} $db; payload | jq -e '.agentCmdOverrides.claude == "claude-x"'
+      # No settings row: skipped, nothing written.
+      mk ""; ${merge} $db 2>/dev/null; [ "$(rev)" = 7 ] && [ ! -e $db.hm-backup ]
       # A missing file is skipped, not created.
       ${merge} $TMPDIR/none 2>/dev/null; [ ! -e $TMPDIR/none ]
       touch $out
