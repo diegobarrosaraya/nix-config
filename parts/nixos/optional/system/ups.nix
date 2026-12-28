@@ -20,7 +20,14 @@ in
       # by-id, so the name survives a different ttyUSB number after a reboot.
       port = "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0";
       description = "Cito 800VA/480W line-interactive UPS";
-      directives = [ "protocol = megatec" ];
+      directives = [
+        "protocol = megatec"
+        # The Cito sometimes misses the first Megatec probe after the port was closed
+        # ("Device not supported!"). A failed upsdrv start fails activation and rolls
+        # back the whole deploy (2026-12-27), so upsdrvctl tries five times.
+        "maxretry = 5"
+        "retrydelay = 10"
+      ];
     };
 
     # Loopback only: the password is local and the port is not exposed.
@@ -53,6 +60,9 @@ in
       [ -s ${passwordFile} ] || ${pkgs.openssl}/bin/openssl rand -hex 24 > ${passwordFile}
     '';
   };
+
+  # Five attempts with retries take longer than the default 90 s start timeout.
+  systemd.services.upsdrv.serviceConfig.TimeoutStartSec = "5min";
 
   systemd.services.upsd.requires = [ "nut-password.service" ];
   systemd.services.upsmon.requires = [ "nut-password.service" ];
