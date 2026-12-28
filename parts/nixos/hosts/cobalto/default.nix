@@ -79,6 +79,7 @@
     apps-bookorbit
 
     ai-hermes-agent
+    ai-hermes-orca
     ai-orca-server
     ai-hermes-profiles
     ai-litellm

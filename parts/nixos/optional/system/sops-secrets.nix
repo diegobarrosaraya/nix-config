@@ -232,6 +232,8 @@ with lib;
         TELEGRAM_BOT_TOKEN=${config.sops.placeholder."telegram-bot-token"}
         TELEGRAM_ALLOWED_USERS=${config.sops.placeholder."telegram-user-id"}
         GH_TOKEN=${config.sops.placeholder."hermes-github-token"}
+        # Hermes chat model (hermes-agent.nix settings.model): the personal Claude setup token.
+        ANTHROPIC_TOKEN=${config.sops.placeholder."claude-token-personal"}
         WEBHOOK_SECRET=${config.sops.placeholder."hermes-webhook-secret"}
         # Webhook deliveries with no chat_id go to the home channel: Diego's Telegram DM.
         TELEGRAM_HOME_CHANNEL=${config.sops.placeholder."telegram-user-id"}

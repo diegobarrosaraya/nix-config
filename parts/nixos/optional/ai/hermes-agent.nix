@@ -6,6 +6,7 @@
 let
   cfg = config.services.hermes-agent;
   # rubi: no dashboard, no vault files, one paid account, no work credentials.
+  # Both hosts chat on Claude (laptopSettings.model); the name is historical.
   laptop = config.custom.hermes.laptop;
   hermesThemes = import ./_hermes-themes.nix { inherit inputs lib pkgs; };
   vault = "/srv/media/Obsidian/obsidiana";
@@ -178,7 +179,8 @@ let
     args = [ "mcp" "--server" notesServer ];
   };
   # Every auxiliary task defaults to provider "auto", which can reach another
-  # provider. Pin each one to the paid account. The list is checked against the
+  # provider. Pin each one to the paid account, on both hosts (cobalto had them
+  # on nous). The list is checked against the
   # Hermes defaults by checks.hermes-rubi-paid-only, so a new key fails the build.
   auxTasks = [
     "vision" "compression" "skills_hub" "approval" "review" "mcp" "title_generation"
@@ -207,7 +209,6 @@ in
     # Inline module: a mkIf inside the free-form settings would not be resolved.
     {
       config = lib.mkIf laptop {
-        services.hermes-agent.settings.auxiliary = laptopSettings.auxiliary;
         # Extra MCP servers for Hermes chat from the private repo. Not in the briefer profile or the
         # claude wrappers: x-context needs auth cookies posted by hand, and one copy per machine.
         services.hermes-agent.mcpServers = inputs.private-config.rubiHermesMcpServers or { };
@@ -288,6 +289,13 @@ in
         the laptop variant (rubi): no dashboard, nginx or vault files, notes through the
         ZenNotes server, one paid Claude account, no work MCP servers or git tokens'';
 
+      # documents."AGENTS.md" is a plain string, so a second module cannot add to it.
+      options.services.hermes-agent.agentsMdExtra = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+        description = "Sections appended to cobalto's AGENTS.md by other modules (ai-hermes-orca).";
+      };
+
       options.services.hermes-agent.pushProfiles = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ "integrator" "default" "coder" ];
@@ -325,32 +333,24 @@ in
     # accepts this hostname as the Host header.
     environment.HERMES_DASHBOARD_PUBLIC_URL = lib.mkIf (!laptop) "https://hermes.minerales.network";
 
-    # Chat runs on the Nous Portal free tier, so the paid OpenCode Go quota is
-    # left for coding: Hermes chat emptied the Go weekly window on 2026-10-29.
-    # The login is a device-code OAuth token in the Hermes home (hermes auth add
-    # nous), not a declared secret. The model is one of the four :free ids the
-    # Portal listed on 2026-10-31, all with tools; this one is the largest.
-    # Vault notes reach a free provider: narrowing Hermes's vault access is open.
-    settings.model = if laptop then laptopSettings.model else {
-      provider = "nous";
-      default = "reflection/beam-1.0-501b-a23b:free";
-    };
+    # Chat runs on Diego's personal Claude subscription (ANTHROPIC_TOKEN in
+    # hermes.env, from claude-token-personal), as on rubi. Until 2026.W52 it ran
+    # on the Nous Portal free tier with NIM as fallback. On 2026-12-27 both failed:
+    # the Nous device-code login was gone from the Hermes home, and NIM retired
+    # nemotron-3-ultra-550b-a55b (404) and most other ids (410, end of life
+    # 2026-11-15). OpenCode Go is no longer paid for.
+    settings.model = laptopSettings.model;
+    settings.auxiliary = laptopSettings.auxiliary;
 
-    # One fallback only: hosted NIM. Two entries were removed on 2026-10-29:
-    # glm-5.3 shares the Go workspace's 5-hour limit with kimi-k3, so it was
-    # always exhausted when needed; the local Llama-3.2-3B has an 8K window, and
-    # Hermes needs 64K to compress, so the turn died with a ValueError. When
-    # both remaining providers are limited, Hermes should stop and say so.
-    # NIM: /v1/models lists models the key cannot call;
-    # nemotron-3-super-120b-a12b, kimi-k2.6 and two others returned 404 "Function
-    # not found for account", while nemotron-3-ultra-550b-a55b and
-    # minimax-m3.1-flash returned 200 (2026-10-28), so re-test before changing
-    # ids. OpenCode Zen is left out: its free tier makes Hermes wait 600 s per
-    # retry once capped.
+    # rubi: none, Hermes stops when the account is limited. cobalto: hosted NIM,
+    # free, so a limited Claude account still gets an answer. NIM's /v1/models
+    # lists ids the key cannot call: test with a chat call before changing the id.
+    # nemotron-3.5-super-vl-120b-a12b answered on 2026-12-27. The fallback
+    # provider sees chat, vault notes and Orca agent text.
     settings.fallback_providers = if laptop then laptopSettings.fallback_providers else [
       {
         provider = "nvidia";
-        model = "nvidia/nemotron-3-ultra-550b-a55b";
+        model = "nvidia/nemotron-3.5-super-vl-120b-a12b";
       }
     ];
 
@@ -584,9 +584,8 @@ in
       - `hermes-agy -p "task" --output-format json`
 
       ## OpenCode
-      - `opencode run --model opencode-go/<model> "task"`. List models with `opencode models`.
-        Use the paid `opencode-go/...` models. Free `opencode/...` models
-        can hit the free-tier cap and hang.
+      - Not for code work: the OpenCode Go plan has ended, and free `opencode/...` models
+        can hit the free-tier cap and hang. Use Claude Code.
 
       ## Git access
       - `git push` and `gh` work without any login step. Credentials depend on the repo owner.
@@ -600,6 +599,7 @@ in
       ## Not installed
       - Codex CLI.
     ''
+    + cfg.agentsMdExtra
   );
 
   security.sudo.extraRules = [
