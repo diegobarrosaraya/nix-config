@@ -157,16 +157,14 @@ flowchart TD
   oc --> litellm[LiteLLM :4000 on cobalto]
   litellm --> providers[Free & paid providers]
   oc --> local[llama.cpp :11435 / Ollama :11434]
-  hermes[Hermes agent on cobalto] --> profiles[planner / coder-light / coder-heavy / reviewer / tester / security / integrator]
-  profiles --> worktrees[Git worktrees on nix-config]
-  profiles --> litellm
-  profiles --> wrappers["claude-<account> wrappers"]
+  hermes[Hermes agent on cobalto] --> wrappers["claude-<account> wrappers"]
+  wrappers --> worktrees[Git worktrees]
+  hermes --> orca["Orca on cobalto / rubi / lazulita (orca MCP)"]
   rubi[Rubi desktop] -->|tailnet| litellm
 ```
 
-Hermes dispatches coding agents into worktrees; only the `integrator` profile
-pushes and opens PRs. Role prompts live in
-`parts/nixos/optional/ai/hermes-roles/`.
+Hermes dispatches coding agents into worktrees and sees and steers the Orca
+agents on all three machines (`parts/nixos/optional/ai/hermes-orca.nix`).
 
 ## Sync & backups
 
@@ -198,7 +196,7 @@ flowchart TD
 ```
 
 Per-host `.sops.yaml` rules; secrets are decrypted at activation. Templates
-(e.g. `restic.env`, `hermes-nvidia.env`) are generated from placeholders.
+(e.g. `restic.env`, `hermes.env`) are generated from placeholders.
 
 ## Storage & impermanence
 
@@ -229,8 +227,8 @@ prompt) comes from the `nix-ai-tooling` input.
 
 See `CLAUDE.md`: dendritic module pattern, no `hosts/common/`, `git add` new
 files before nix commands, persist state paths in impermanence, public-repo
-hygiene, Hermes never edits this repo (coders work in worktrees, integrator
-pushes/PRs).
+hygiene, Hermes never edits this repo (coding agents work in worktrees and
+open PRs).
 
 ## Further reading
 

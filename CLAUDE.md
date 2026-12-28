@@ -48,4 +48,5 @@ with the dendritic pattern. This file is the source of truth for coding agents. 
 ## Hermes
 
 - Hermes runs on cobalto (`parts/nixos/optional/ai/hermes-agent.nix`). It only dispatches coding agents (Kanban cards and `claude-<name>` runs). It never edits this repo.
-- Coder profiles edit in worktrees on a branch and commit locally. Among the Kanban role profiles only `integrator` pushes and opens PRs (Hermes chat and the temporary `coder` profile can still push). Diego merges and deploys.
+- Coding agents edit in worktrees on a branch, push the branch and open a PR. Only Hermes chat and the temporary `coder` Kanban profile get push credentials (`pushProfiles`). Diego merges and deploys.
+- Hermes reaches the Orca agents on cobalto, rubi and lazulita through the `orca` MCP server (`parts/nixos/optional/ai/hermes-orca.nix`).

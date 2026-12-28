@@ -3,7 +3,8 @@ let
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
   lib = inputs.nixpkgs.lib;
   hermes = config.flake.nixosConfigurations.cobalto.config.services.hermes-agent;
-  # Closed list of team roles: later tasks declare the rest.
+  # Former team roles (removed 2026.W52). AGENTS.md must not send cards to one
+  # unless a profile of that name is declared again.
   roles = [ "planner" "coder-light" "coder-heavy" "reviewer" "tester" "security" "integrator" ];
 in
 {
@@ -283,8 +284,8 @@ in
         touch $out
       '';
 
-  # Only the integrator (and Hermes chat, which leaves HERMES_PROFILE unset) may
-  # get a git credential. Tests the real script built from the real option value.
+  # Only the profiles in pushProfiles (and Hermes chat, which leaves HERMES_PROFILE
+  # unset) may get a git credential. Tests the real script built from the real option value.
   flake.checks.x86_64-linux.hermes-push-guard =
     let
       guard = import ../pkgs/hermes-push-guard.nix {
@@ -300,13 +301,13 @@ in
       no() { if env "$@" ${guard.allowed}; then echo "FAIL: $* allowed, wanted denied"; exit 1; fi; }
       env -u HERMES_PROFILE ${guard.allowed}
       ok HERMES_PROFILE=
-      for p in integrator default coder; do ok HERMES_PROFILE=$p; done
-      for p in coder-light coder-heavy reviewer tester planner security unknown; do no HERMES_PROFILE=$p; done
+      for p in default coder; do ok HERMES_PROFILE=$p; done
+      for p in integrator coder-light coder-heavy reviewer tester planner security unknown; do no HERMES_PROFILE=$p; done
       # Exact match only: case, suffix, space, glob and newline variants of an allowed name are denied.
-      for p in INTEGRATOR integrator-evil 'integrator evil' '*' $'integrator\n' $'integrator\nx'; do no "HERMES_PROFILE=$p"; done
+      for p in DEFAULT default-evil 'default evil' '*' $'default\n' $'default\nx'; do no "HERMES_PROFILE=$p"; done
 
       # The credential helper path: token for an allowed profile, nothing for a denied one.
-      got=$(env HERMES_PROFILE=integrator ${guard.token} github.com FakeOwner)
+      got=$(env HERMES_PROFILE=default ${guard.token} github.com FakeOwner)
       [ "$got" = "x-access-token ghp_fake" ] || { echo "FAIL: got '$got'"; exit 1; }
       if got=$(env HERMES_PROFILE=coder-light ${guard.token} github.com fakeowner); then
         echo "FAIL: denied profile got a credential"; exit 1
