@@ -23,6 +23,14 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # The package ships its binaries unpatched (see pkgs/orca-server.nix).
+    assertions = [
+      {
+        assertion = config.programs.nix-ld.enable;
+        message = "services.orca-server needs programs.nix-ld.enable: its bundled binaries are not patched.";
+      }
+    ];
+
     systemd.services.orca-server = {
       description = "Orca runtime server";
       after = [ "network-online.target" ];
