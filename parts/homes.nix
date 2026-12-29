@@ -19,6 +19,8 @@ let
   ++ [
     inputs.stylix.homeModules.stylix
     inputs.private-config.homeManagerModules.workMcpConfig
+    # Work commit identity; it wins over the personal one (checks.git-identity, work-wins).
+    inputs.private-config.homeManagerModules.workGitIdentity
   ];
 
   mkHome =

@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 {
   # In personal repos, commits credit Azogue bot, never an AI tool. Work repos
   # keep each tool's defaults. System-wide, so it covers diego and the hermes
@@ -21,6 +21,15 @@ let
     hook.lock-bump-guard = {
       event = "commit-msg";
       command = lib.getExe (import ../../../pkgs/lock-bump-guard.nix { inherit pkgs; });
+    };
+    # Same personal repos: a push must not add a customer or employer name, or a secret.
+    # The term list comes from private-config, so this repo never holds it.
+    hook.public-push-guard = {
+      event = "pre-push";
+      command = lib.getExe (import ../../../pkgs/public-push-guard.nix {
+        inherit pkgs;
+        terms = pkgs.writeText "public-deny-terms" (lib.concatLines (inputs.private-config.publicDenyTerms or [ ]));
+      });
     };
   } // config.custom.aiAttribution.gitConfig));
 

@@ -392,6 +392,19 @@ in
         c -m "chore: bump x" -- flake.lock || { echo "FAIL guard: path commit refused"; exit 1; }
         [ "$(git diff --cached --name-only)" = other.nix ] || { echo "FAIL guard: other.nix not left staged"; exit 1; }
         c -m "feat: other" || { echo "FAIL guard: normal commit refused"; exit 1; }
+
+        # public-push-guard: a pushed term is refused, the LLM provider name is not, a new branch
+        # is scanned, a delete is not. The term is read from the private list, never written here.
+        term=$(head -1 ${pkgs.writeText "public-deny-terms" (lib.concatLines inputs.private-config.publicDenyTerms)})
+        [ -n "$term" ] || { echo "FAIL push-guard: empty term list"; exit 1; }
+        git init -q --bare ../target.git && git remote add target ../target.git
+        git push -q target HEAD:main || { echo "FAIL push-guard: clean push refused"; exit 1; }
+        echo "nvidia/nemotron-3-ultra" > ok.txt && git add ok.txt && c -m ok
+        git push -q target HEAD:main || { echo "FAIL push-guard: provider name refused"; exit 1; }
+        echo "see $term here" > bad.txt && git add bad.txt && c -m bad
+        if git push -q target HEAD:main 2>/dev/null; then echo "FAIL push-guard: term pushed"; exit 1; fi
+        if git push -q target HEAD:newbranch 2>/dev/null; then echo "FAIL push-guard: new branch with term pushed"; exit 1; fi
+        git push -q --no-verify target HEAD:old && git push -q target :old || { echo "FAIL push-guard: delete refused"; exit 1; }
         touch "$out"
       '';
 
@@ -415,12 +428,12 @@ in
       }
       is() { [ "$1" = "$2" ] || { echo "FAIL $3: got '$1', want '$2'"; exit 1; }; }
       me='DiegoBarrosA <git@diegobarrosaraya.com>'
-      work='Diego Barros <diego.barros@servicerocket.com>'
       is "$(who $HOME/Projects/Personal/a "")" "$me" personal-dir
       is "$(who b git@github.com:diegobarrosaraya/x.git)" "$me" personal-remote
-      is "$(who $HOME/Projects/ServiceRocket/c "")" "$work" work-dir
-      is "$(who d git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-remote
-      is "$(who $HOME/Projects/Personal/e git@bitbucket.org:servicerocket-coe/x.git)" "$work" work-wins
+      # Work identities come from private-config, so this file names none: any Bitbucket remote is work there.
+      work=$(who d git@bitbucket.org:work-org/x.git)
+      [ "$work" != "$me" ] && [ "$work" != refused ] || { echo "FAIL work-remote: got '$work'"; exit 1; }
+      is "$(who $HOME/Projects/Personal/e git@bitbucket.org:work-org/x.git)" "$work" work-wins
       is "$(who f "")" refused no-match
       is "$(who g https://github.com/acme/x)" refused other-remote
       touch "$out"

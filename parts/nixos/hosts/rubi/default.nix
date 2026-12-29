@@ -293,6 +293,7 @@
         inputs.ai-tooling.homeManagerModules.ai-skills
         inputs.ai-tooling.homeManagerModules.ai-system-prompt
         inputs.private-config.homeManagerModules.workMcpConfig
+        inputs.private-config.homeManagerModules.workGitIdentity
         inputs.private-config.homeManagerModules.workExtras
         rubi
       ];
