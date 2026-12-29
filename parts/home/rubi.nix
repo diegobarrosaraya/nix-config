@@ -153,8 +153,13 @@
         opencodeGo.enable = false;
         opencodeZen.enable = false;
 
-        # Merge work config if available
-        extraConfig = privateConfig.opencodeConfig or { };
+        # Merge work config if available, plus OpenCode V2 plugins.
+        extraConfig = lib.recursiveUpdate (privateConfig.opencodeConfig or { }) {
+          plugins = [
+            "superpowers@git+https://github.com/obra/superpowers.git"
+            "@dietrichgebert/ponytail"
+          ];
+        };
 
         # Telegram notifications
         channels.telegram.enable = true;
