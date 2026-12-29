@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796907670,
-        "narHash": "sha256-VP5IBjLAmF4NwVPQyap32cOC1kjz3mu14ZTxhA99/q0=",
+        "lastModified": 1798490234,
+        "narHash": "sha256-fQ1nfYKPXMpnFX39OLPYmj/wxabW2bkbj6zsR5L9Pbk=",
         "owner": "diegobarrosaraya",
         "repo": "nix-ai-tooling",
-        "rev": "b149aeba551994b0ec2e100f6dc96f6b8f6b3515",
+        "rev": "5d172d1a7a32ce4d3a2d742b4681098611944c16",
         "type": "github"
       },
       "original": {
