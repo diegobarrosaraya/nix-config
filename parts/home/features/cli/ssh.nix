@@ -40,7 +40,8 @@ in
   programs.ssh = {
     enable = true;
 
-    includes = [ "~/.ssh/omnistation-config" ];
+    # Points at the user-owned copy made by sshConfigCopies, not the store link.
+    includes = [ "~/.ssh/omnistation-config.copy" ];
 
     enableDefaultConfig = false;
 
@@ -88,6 +89,27 @@ in
       };
     };
   };
+
+  # ssh refuses a config file owned by anyone but the user or root. Inside a user
+  # namespace (Orca is an AppImage, so its terminals and agent chats run in bubblewrap)
+  # root-owned store files show as owned by nobody, and every ssh and git push fails with
+  # "Bad owner or permissions on ~/.ssh/config". So ~/.ssh/config and the included
+  # omnistation fragment are real files owned by the user, copied from the store at switch.
+  # force lets the next switch replace the copy with a link again before it is re-copied.
+  home.file.".ssh/config".force = true;
+  home.activation.sshConfigCopies = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    __copy() {
+      if [ -e "$1" ]; then
+        run ${pkgs.coreutils}/bin/install -m 600 "$(${pkgs.coreutils}/bin/readlink -f "$1")" "$2.tmp"
+        run ${pkgs.coreutils}/bin/mv -f "$2.tmp" "$2"
+      else
+        run ${pkgs.coreutils}/bin/rm -f "$2"
+      fi
+    }
+    if [ -L "$HOME/.ssh/config" ]; then __copy "$HOME/.ssh/config" "$HOME/.ssh/config"; fi
+    __copy "$HOME/.ssh/omnistation-config" "$HOME/.ssh/omnistation-config.copy"
+    unset -f __copy
+  '';
 
   services.ssh-agent.enable = true;
 
