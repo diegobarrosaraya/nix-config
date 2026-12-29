@@ -65,7 +65,9 @@
     enable = true;
     onActivation.cleanup = "uninstall";
     brews = [ "displayplacer" ]; # not in nixpkgs
+    taps = [ "stablyai/orca" ];
     casks = [
+      "stablyai/orca/orca" # its cask links the CLI to /opt/homebrew/bin/orca for orca-server below
       "altserver"
       "battery"
       "bitwarden"
@@ -80,6 +82,30 @@
       "syncthing-app"
       "zen"
     ];
+  };
+
+  # Headless Orca that rubi's Orca drives as a Remote Orca Server; agents use this
+  # Mac's Claude login. It keeps its own data root so Orca.app can run beside it.
+  launchd.user.agents.orca-server.serviceConfig = {
+    ProgramArguments = [
+      "/opt/homebrew/bin/orca" "serve" "--port" "6768"
+      # lazulita's Tailscale address: binding it keeps the port off the LAN, and rubi
+      # cannot resolve the name "lazulita" (no Tailscale DNS there).
+      "--bind" "100.86.163.81" "--pairing-address" "100.86.163.81"
+    ];
+    EnvironmentVariables = {
+      # Orca's documented fix for `orca serve` aborting when no GUI session is up.
+      ORCA_SERVE_RUNTIME = "orcad";
+      # orcad locks its data root; the default is Orca.app's, which then refuses to open.
+      # orcad reads ORCA_USER_DATA_PATH; the ORCA_USER_DATA its error message names is ignored.
+      ORCA_USER_DATA_PATH = "/Users/diego/Library/Application Support/orca-server";
+      PATH = "/etc/profiles/per-user/diego/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+    };
+    RunAtLoad = true;
+    KeepAlive = true; # also retries until Tailscale has the address up
+    ThrottleInterval = 30;
+    StandardOutPath = "/Users/diego/Library/Logs/orca-server.log";
+    StandardErrorPath = "/Users/diego/Library/Logs/orca-server.log";
   };
 
   home-manager = {
