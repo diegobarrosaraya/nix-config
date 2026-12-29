@@ -35,6 +35,13 @@ in
     gpg.enable = true;
   };
 
+  # nh wraps nixos-rebuild and home-manager and shows what a switch changes.
+  # It sets NH_FLAKE, so `nh os switch` needs no path.
+  programs.nh = {
+    enable = true;
+    flake = "${config.home.homeDirectory}/Projects/Personal/nix/nix-config";
+  };
+
   systemd.user.startServices = lib.mkIf hasSystemd "sd-switch";
 
   services.gpg-agent.enable = lib.mkIf hasSystemd false;
@@ -46,8 +53,6 @@ in
     sessionPath = [ "$HOME/.local/bin" ];
     sessionVariables = {
       NIX_PATH = "$HOME/.nix-defexpr/channels\${NIX_PATH:+:}$NIX_PATH";
-      NH_FLAKE = "$HOME/Projects/Personal/nix/nix-config";
-
       ADW_DISABLE_PORTAL = "1";
     };
 
